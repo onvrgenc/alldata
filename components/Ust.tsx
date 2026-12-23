@@ -26,7 +26,7 @@ export default function Ust() {
         <Link href="/" aria-label="AllData ana sayfa" className="ust-logo"><Logo /></Link>
         <nav aria-label="Ana menü" className="genis">
           <details className="acilir" name="menu"><summary>Ürünler</summary><div><Urunler /></div></details>
-          <Link href="/#ne-yapar">Ne yapar?</Link>
+          <Link href="/#kapsam">Kapsam</Link>
           <Link href="/#kurumlar">Kurumlar</Link>
           <Link href="/#kurulum">Kurulum</Link>
           <Link href="/#sorular">Sorular</Link>
@@ -37,7 +37,7 @@ export default function Ust() {
           <summary>Menü</summary>
           <nav aria-label="Mobil menü">
             <Urunler />
-            <Link href="/#ne-yapar"><strong>Ne yapar?</strong></Link>
+            <Link href="/#kapsam"><strong>Kapsam</strong></Link>
             <Link href="/#kurumlar"><strong>Kurumlar</strong></Link>
             <Link href="/#kurulum"><strong>Kurulum</strong></Link>
             <Link href="/#sorular"><strong>Sorular</strong></Link>

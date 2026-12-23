@@ -1,17 +1,10 @@
 import Link from "next/link";
 import Alt from "@/components/Alt";
 import Demo from "@/components/Demo";
-import KalePlani from "@/components/KalePlani";
+import Hat from "@/components/Hat";
 import Sorular from "@/components/Sorular";
 import Ust from "@/components/Ust";
 import { URUNLER } from "@/lib/urunler";
-
-const ISLER: [string, string, string, string][] = [
-  ["Sunucularınızda bilmediğiniz bir açık var.", "bulur ve nasıl kapatılacağını yazar.", "Tarama", "tarama"],
-  ["Birisi web sitenize saldırıyor.", "zararlı isteği siteye ulaşmadan durdurur.", "Sur", "sur"],
-  ["Yetkisiz biri ağınıza girmeye çalışıyor.", "bağlantıyı keser ve size haber verir.", "Geçit", "gecit"],
-  ["Bir kattaki internet gitti, nedeni belli değil.", "arızalı cihazı ve kimlerin etkilendiğini gösterir.", "Omurga", "omurga"],
-];
 
 const ADIM = [
   ["Kurulur", "Kurumunuzun sunucusuna yüklenir. Mevcut sistemlerinizi değiştirmeden yanlarında çalışmaya başlar."],
@@ -49,49 +42,66 @@ export default function AnaSayfa() {
       <Ust />
       <main id="icerik">
         <section className="kahraman">
-          <svg className="kahraman-desen" viewBox="-345 -335 690 690" aria-hidden="true">
-            {[320, 250, 180, 110].map((r) => (
-              <g key={r}><rect x={-r * 0.72} y={-r * 0.72} width={r * 1.44} height={r * 1.44} /><rect x={-r * 0.72} y={-r * 0.72} width={r * 1.44} height={r * 1.44} transform="rotate(45)" /></g>
-            ))}
-          </svg>
-          <h1>Kurumunuzun siber güvenliğini tek panelden yönetin</h1>
-          <p>AllData bir siber güvenlik platformudur. Açıklarınızı bulur, web sitelerinize gelen saldırıları durdurur, ağınıza giriş çıkışı denetler ve cihazlarınızı izler. Kamu kurumları ve şirketler için Türkiye&apos;de geliştiriliyor.</p>
+          <div className="kahraman-metin">
+            <h1>İnternetten masanıza kadar bütün güvenlik tek sistemde</h1>
+            <p>Web sitesi koruması, güvenlik duvarı ve ağ yönetimi bugün üç ayrı ürün. AllData üçünü tek platformda birleştirir.</p>
+          </div>
           <div className="dugmeler">
             <Link className="dugme acik-zemin" href="/iletisim">Görüşme isteyin</Link>
             <Link className="dugme koyu-bos" href="/panel">Paneli inceleyin</Link>
           </div>
+          <Hat />
         </section>
-        <div className="demo-zemin"><Demo /></div>
 
-        <section className="ne-yapar" id="ne-yapar">
-          <h2>AllData ne yapar?</h2>
-          <p className="ozet">Bugün bir kurum bu işler için ayrı ayrı yazılımlar, cihazlar ve ekranlar kullanıyor. AllData hepsini tek yerde toplar.</p>
-          <ul>
-            {ISLER.map(([sorun, is, ad, slug]) => (
-              <li key={slug}><p className="sorun">{sorun}</p><p className="is"><Link href={`/urunler/${slug}`}>{ad}</Link> {is}</p></li>
+        <section className="fark" id="ne-yapar">
+          <h2>Üç sistemi ayrı ayrı yönetmeyi bırakın</h2>
+          <div className="fark-iki">
+            <div className="simdi">
+              <h3>Bugün</h3>
+              <div className="uclu">
+                {["Web koruma servisi", "Güvenlik duvarı", "Ağ yönetim yazılımı"].map((x) => (
+                  <div key={x}><strong>{x}</strong><span>Kendi paneli</span><span>Kendi kuralları</span><span>Kendi kayıtları</span><span>Kendi lisansı</span></div>
+                ))}
+              </div>
+              <p>Bir saldırıyı anlamak için üç ekranda aynı saati ararsınız.</p>
+            </div>
+            <div className="birlikte">
+              <h3>AllData ile</h3>
+              <div className="tekli">
+                <div><strong>Sur</strong><strong>Geçit</strong><strong>Omurga</strong></div>
+                <p>Tek panel, ortak kurallar, birleşik kayıt</p>
+              </div>
+              <p>Sur&apos;da yakalanan bir adres, Geçit ve Omurga&apos;da da engellenir.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="kapsam" id="kapsam">
+          <h2>Platformun içinde ne var?</h2>
+          <div className="kapsam-uc">
+            {URUNLER.filter((u) => u.slug !== "tarama").map((u) => (
+              <div key={u.slug}>
+                <h3><Link href={`/urunler/${u.slug}`}>{u.ad}</Link></h3>
+                <p className="kapsam-ne">{u.kisa}</p>
+                <dl>{u.ozellik.map(([b, m]) => <div key={b}><dt>{b}</dt><dd>{m}</dd></div>)}</dl>
+              </div>
             ))}
-          </ul>
+          </div>
+          <div className="kapsam-alt">
+            <h3><Link href="/urunler/tarama">Tarama</Link></h3>
+            <p>Üç katmanın altında çalışır: bütün varlıklarınızı listeler, açıklarını bulur ve hangisini önce kapatmanız gerektiğini söyler.</p>
+          </div>
+        </section>
+
+        <section className="panel-bolum">
+          <h2>Hepsi aynı ekranda</h2>
+          <p>Ürünler arasında geçin, her birinin panelde nasıl göründüğüne bakın.</p>
+          <Demo />
         </section>
 
         <section className="nasil" id="nasil">
           <h2>Nasıl çalışır?</h2>
           <ol>{ADIM.map(([b, m]) => <li key={b}><h3>{b}</h3><p>{m}</p></li>)}</ol>
-        </section>
-
-        <section className="urunler" aria-labelledby="u">
-          <h2 id="u">Dört ürün, tek panel</h2>
-          <div className="urun-liste">
-            {URUNLER.map((u) => (
-              <Link key={u.slug} href={`/urunler/${u.slug}`}>
-                <h3>{u.ad}</h3><p>{u.giris}</p><span className="incele">{u.ad} ürününü inceleyin</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="plan-bolum" aria-labelledby="p">
-          <div className="plan-bas"><h2 id="p">Kurumunuzun ağı tek surun içinde</h2><p>Kale gibi iç içe üç katman: biri aşılırsa sıradaki karşılar. Katmanı seçin, neyi durdurduğunu görün.</p></div>
-          <KalePlani />
         </section>
 
         <section className="anlati">

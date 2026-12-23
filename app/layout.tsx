@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },
   description:
-    "Açıkları bulan, saldırıları durduran ve ağınızı izleyen siber güvenlik platformu. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",
+    "Web sitesi koruması, güvenlik duvarı ve ağ yönetimini tek platformda birleştirir. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",
 };
 
 export const viewport: Viewport = { themeColor: "#0d3b45" };
