@@ -85,14 +85,16 @@ a { color: inherit; }
 .dar { display: none; }
 [id] { scroll-margin-top: 84px; }
 
-.kahraman { background: var(--petrol); color: #fff; padding: clamp(40px, 5vw, 72px) var(--kenar) clamp(40px, 5vw, 72px); }
-.kahraman { position: relative; overflow: hidden; }
-.kahraman > :not(canvas) { position: relative; }
-.dunya { position: absolute; right: clamp(-130px, -6vw, 0px); top: -115px; width: min(960px, 67vw); aspect-ratio: 1; }
+.kahraman { background: var(--petrol); color: #fff; padding: 0 var(--kenar) clamp(40px, 5vw, 72px); }
+.ilk-ekran { position: relative; overflow: hidden; margin: 0 calc(-1 * var(--kenar)); padding: clamp(32px, 5vw, 64px) var(--kenar); min-height: calc(100svh - 114px); display: flex; flex-direction: column; justify-content: center; }
+.ilk-ekran > :not(canvas) { position: relative; z-index: 2; }
+.ilk-ekran::before { content: ""; position: absolute !important; z-index: 1; inset: 0; background: linear-gradient(90deg, rgb(13 59 69 / .92) 0%, rgb(13 59 69 / .74) 34%, rgb(13 59 69 / 0) 58%), linear-gradient(0deg, var(--petrol) 0%, rgb(13 59 69 / 0) 16%); }
+.ilk-ekran .koyu-bos:not(:hover) { background: rgb(8 42 50 / .72); }
+.dunya { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kahraman-metin { max-width: 640px; display: grid; gap: 22px; }
 .kahraman h1 { color: #fff; font-size: clamp(2.3rem, 4.9vw, 4.7rem); line-height: 1.01; }
 .kahraman-metin p { font-size: clamp(1.12rem, 1.4vw, 1.3rem); color: #dbe7e8; }
-.hatlar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; margin-top: clamp(80px, 13vw, 200px); }
+.hatlar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; margin-top: 20px; }
 .hatlar h2 { font-size: 1.25rem; color: #fff; }
 .uc { padding: 26px 0; }
 .uc:nth-of-type(3) { padding-left: 26px; }
@@ -298,8 +300,9 @@ main section > h2, .plan-bas h2, .anlati h2 { font-size: clamp(1.95rem, 3.8vw, 3
   .dar { display: block; position: static; }
   .dar > nav { left: 0; right: 0; top: 100%; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; }
   .kahraman-metin, .hatlar, .duvarlar, .fark-iki, .kapsam-uc, .kapsam-alt { grid-template-columns: minmax(0, 1fr); }
-  .dunya { width: 136vw; right: -18vw; top: auto; margin-top: -11vw; }
-  .hatlar { margin-top: 112vw; }
+  .ilk-ekran { justify-content: space-between; min-height: max(620px, calc(100svh - 130px)); padding: 34px var(--kenar) 26px; }
+  .ilk-ekran::before { background: linear-gradient(180deg, rgb(13 59 69 / .92) 0%, rgb(13 59 69 / .8) 34%, rgb(13 59 69 / 0) 52%, rgb(13 59 69 / 0) 78%, var(--petrol) 100%); }
+  .ilk-ekran .dugme { flex: 1; text-align: center; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
   .uc, .uc:nth-of-type(3) { padding: 16px 0; }
   .uc ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .uc li { padding: 4px 0; }

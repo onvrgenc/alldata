@@ -43,6 +43,8 @@ export default function AnaSayfa() {
       <Ust />
       <main id="icerik">
         <section className="kahraman">
+          <div className="ilk-ekran">
+          <Dunya />
           <div className="kahraman-metin">
             <h1>İnternetten masanıza kadar bütün güvenlik tek sistemde</h1>
             <p>Web sitesi koruması, güvenlik duvarı ve ağ yönetimi bugün üç ayrı ürün. AllData üçünü tek platformda birleştirir.</p>
@@ -51,7 +53,7 @@ export default function AnaSayfa() {
             <Link className="dugme acik-zemin" href="/iletisim">Görüşme isteyin</Link>
             <Link className="dugme koyu-bos" href="/panel">Paneli inceleyin</Link>
           </div>
-          <Dunya />
+          </div>
           <Hat />
         </section>
 

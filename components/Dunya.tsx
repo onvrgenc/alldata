@@ -45,8 +45,11 @@ export default function Dunya() {
     };
 
     const ciz = (ms: number) => {
-      const t = ms / 1000, R = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2;
-      const lon = (31 + Math.sin(t * 0.16) * 34) * RAD, lat = 27 * RAD;
+      const t = ms / 1000, dar = W < 860;
+      /* Küre ekranı doldurur; Türkiye yazıların dışında kalan boşluğa denk gelir. */
+      const R = dar ? Math.max(W * 0.84, H * 0.4) : Math.max(H * 0.74, W * 0.36);
+      const cx = dar ? W * 0.52 : W * 0.7, cy = (dar ? H * 0.6 : H * 0.46) + R * 0.22;
+      const lon = (33 + Math.sin(t * 0.16) * (dar ? 16 : 26)) * RAD, lat = 27 * RAD;
       const cl = Math.cos(lon), sl = Math.sin(lon), cf = Math.cos(lat), sf = Math.sin(lat);
       const don = (v: V): V => {
         const a = v[0] * cl - v[2] * sl, c = v[0] * sl + v[2] * cl;
@@ -62,7 +65,7 @@ export default function Dunya() {
       h.addColorStop(0, "rgba(79,209,197,.2)"); h.addColorStop(1, "rgba(79,209,197,0)");
       x.fillStyle = h; x.beginPath(); x.arc(cx, cy, R * 1.22, 0, T2); x.moveTo(cx + R, cy); x.arc(cx, cy, R, 0, T2); x.fill("evenodd");
 
-      const b = Math.max(1.5, R / 150);
+      const b = Math.max(1.5, R / 205);
       x.fillStyle = "#a9dcd8";
       for (let k = 0; k < 4; k++) {
         x.globalAlpha = 0.25 + k * 0.25; x.beginPath();
