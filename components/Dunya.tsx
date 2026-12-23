@@ -30,14 +30,14 @@ function yay(a: V, b: V, t: number): V {
 /* Küre ilk ekranı doldurur; Türkiye yazıların dışında kalan boşluğa denk gelir. */
 function yerlesim(w: number, h: number) {
   const dar = w < 860;
-  const R = dar ? Math.max(w * 0.84, h * 0.4) : Math.max(h * 0.74, w * 0.36);
+  const R = dar ? Math.max(w * 0.72, h * 0.34) : Math.max(h * 0.62, w * 0.3);
   return { R, cx: dar ? w * 0.52 : w * 0.7, cy: (dar ? h * 0.6 : h * 0.46) + R * 0.22, salinim: dar ? 16 : 26 };
 }
 const yumusak = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 const sinir = (u: number) => Math.min(1, Math.max(0, u));
 
-/* Açılış süreleri (sn): dünya oluşur, sonra ilk ekrandaki yerine geçer. */
-const OLUS = 2.4, GECIS = 1.5;
+/* Açılış süreleri (sn): dünya büyük halde oluşur, sonra küçülüp yerine oturur. Yazılar en son gelir. */
+const OLUS = 2, GECIS = 1.7;
 
 /* Noktalardan 3 boyutlu dünya. Çizgiler temsilîdir, gerçek trafik göstermez. */
 export default function Dunya() {
@@ -68,13 +68,14 @@ export default function Dunya() {
       }
       if (acilis && gecen >= OLUS) kok.dataset.acilis = "2";
       const e = acilis ? yumusak(sinir((gecen - OLUS) / GECIS)) : 1;
-      const acil = acilis ? 1 - (1 - sinir(gecen / OLUS)) ** 2 : 1;
+      const acil = acilis ? 0.04 + 0.96 * sinir(gecen / (OLUS * 0.9)) ** 0.9 : 1;
       const t = ms / 1000;
       const kutu = acilis ? cv.parentElement!.getBoundingClientRect() : { left: 0, top: 0, width: W, height: H };
-      const y = yerlesim(kutu.width, kutu.height), R0 = Math.min(W * 0.38, H * 0.3);
-      const R = R0 + (y.R - R0) * e;
-      const cx = W / 2 + (kutu.left + y.cx - W / 2) * e, cy = H * 0.44 + (kutu.top + y.cy - H * 0.44) * e;
-      const lon = (33 + Math.sin(t * 0.16) * y.salinim - (acilis ? 230 * (1 - sinir(gecen / (OLUS + GECIS * 0.7))) ** 3 : 0)) * RAD, lat = 27 * RAD;
+      const y = yerlesim(kutu.width, kutu.height), R0 = y.R * 1.9;
+      /* Büyük başlar, küçülerek yerine oturur. Oran üstel ki hız gözle eşit algılansın. */
+      const R = R0 * (y.R / R0) ** e, o = (R0 - R) / (R0 - y.R || 1);
+      const cx = W / 2 + (kutu.left + y.cx - W / 2) * o, by = H * 0.44 + R0 * 0.22, cy = by + (kutu.top + y.cy - by) * o;
+      const lon = (33 + Math.sin(t * 0.16) * y.salinim - (acilis ? 48 * (1 - sinir(gecen / (OLUS + GECIS))) ** 2 : 0)) * RAD, lat = 27 * RAD;
       const cl = Math.cos(lon), sl = Math.sin(lon), cf = Math.cos(lat), sf = Math.sin(lat);
       const don = (v: V): V => {
         const a = v[0] * cl - v[2] * sl, c = v[0] * sl + v[2] * cl;
@@ -91,7 +92,7 @@ export default function Dunya() {
       h.addColorStop(0, "rgba(79,209,197,.2)"); h.addColorStop(1, "rgba(79,209,197,0)");
       x.fillStyle = h; x.beginPath(); x.arc(cx, cy, R * 1.22, 0, T2); x.moveTo(cx + R, cy); x.arc(cx, cy, R, 0, T2); x.fill("evenodd");
 
-      const b = Math.max(1.5, R / 205);
+      const b = Math.max(1.5, Math.min(R / 205, 4.2));
       x.fillStyle = "#a9dcd8";
       for (let k = 0; k < 4; k++) {
         x.globalAlpha = 0.25 + k * 0.25; x.beginPath();
