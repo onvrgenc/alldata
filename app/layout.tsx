@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/standard.css";
-import "./globals.css";
-import "./sayfalar.css";
+import "@fontsource-variable/ibm-plex-sans/wght.css";
+import "@fontsource/ibm-plex-mono/latin-ext-400.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "./stil.css";
 
 export const metadata: Metadata = {
   title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     "Web sitesi koruması, güvenlik duvarı ve ağ yönetimini tek platformda birleştirir. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",
 };
 
-export const viewport: Viewport = { themeColor: "#0d3b45" };
+export const viewport: Viewport = { themeColor: "#060d1f" };
 
 /* Açılış yalnızca ana sayfada, oturumda bir kez ve hareket azaltma kapalıysa oynar. Takılırsa 8,5 sn sonra kalkar. */
 const ACILIS = `try{if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("acilis")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.acilis="1";setTimeout(function(){delete d.dataset.acilis},8500)}}catch(e){}`;

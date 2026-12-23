@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Alt from "@/components/Alt";
-import Cagri from "@/components/Cagri";
-import SayfaBasi from "@/components/SayfaBasi";
+import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
 import { COZUMLER } from "@/lib/cozumler";
 
@@ -13,8 +12,8 @@ export default function Cozumler() {
     <>
       <Ust />
       <main id="icerik">
-        <SayfaBasi baslik="Kurumunuzu seçin" metin="Her kurumun derdi farklı. Sizinkini seçin, AllData'nın nereden başlayacağını görün." />
-        <section className="cozum-liste">{COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`}><h2>{c.ad}</h2><p>{c.giris}</p></Link>)}</section>
+        <SayfaBasi baslik="Kurumunuza göre çözümler" metin="Kurumunuzun yapısına göre hangi sorunla başlanacağını ve hangi ürünün çözeceğini görün." />
+        <section className="cozum-liste"><div className="kap">{COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`}><h2>{c.ad}</h2><p>{c.giris}</p></Link>)}</div></section>
         <Cagri />
       </main>
       <Alt />

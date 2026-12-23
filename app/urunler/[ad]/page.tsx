@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
-import Cagri from "@/components/Cagri";
+import Ekran from "@/components/Ekranlar";
 import Ikon from "@/components/Ikon";
-import Sahne from "@/components/sahne/Sahneler";
+import { Cagri } from "@/components/Parca";
 import Sorular from "@/components/Sorular";
-import UrunEkrani from "@/components/UrunEkrani";
 import Ust from "@/components/Ust";
 import { URUNLER } from "@/lib/urunler";
 
@@ -28,24 +27,23 @@ export default async function UrunSayfasi({ params }: P) {
     <>
       <Ust />
       <main id="icerik">
-        <section className="urun-bas">
+        <section className="sayfa-basi urun-bas"><div className="kap">
           <div>
-            <p className="urun-ad"><Ikon ad={u.slug} />{u.ad}</p>
+            <p className="urun-ad"><Ikon ad={u.slug} /><b>{u.ad}</b> {u.tur}</p>
             <h1>{u.baslik}</h1>
-            <p className="urun-giris">{u.giris}</p>
-            <p className="urun-durum">Durum: <strong>{u.durum === "Sırada" ? "Sırada, ilk çıkacak ürün" : "Planlandı"}</strong></p>
+            <p>{u.giris}</p>
+            <div className="dugmeler"><Link className="dugme" href="/iletisim">Görüşme isteyin</Link><Link className="durum" href="/yol-haritasi">{u.durum === "Sırada" ? "Geliştiriliyor, ilk çıkacak ürün" : "Yol haritasında"}</Link></div>
           </div>
-          <Sahne ad={u.slug} />
-        </section>
-        <section className="ozellikler">
-          <h2>Neler yapacak?</h2>
+        </div></section>
+        <section className="urun-ekran"><div className="kap"><Ekran slug={u.slug} /></div></section>
+        <section className="ozellikler"><div className="kap">
+          <h2>Yetenekler</h2>
           <dl>{u.ozellik.map(([b, m]) => <div key={b}><dt>{b}</dt><dd>{m}</dd></div>)}</dl>
-        </section>
-        <section className="urun-ekran"><h2>Panelde böyle görünecek</h2><UrunEkrani slug={u.slug} /><p className="demo-not">Tasarım ekranı, veriler örnektir.</p></section>
-        <section className="sorular"><h2>Merak edilenler</h2><Sorular liste={u.soru} /></section>
-        <nav className="diger" aria-label="Diğer ürünler">
+        </div></section>
+        <section className="sorular"><div className="kap"><h2>Sorular</h2><Sorular liste={u.soru} /></div></section>
+        <nav className="diger" aria-label="Diğer ürünler"><div className="kap">
           {URUNLER.filter((x) => x !== u).map((x) => <Link key={x.slug} href={`/urunler/${x.slug}`}><Ikon ad={x.slug} /><strong>{x.ad}</strong><span>{x.kisa}</span></Link>)}
-        </nav>
+        </div></nav>
         <Cagri />
       </main>
       <Alt />

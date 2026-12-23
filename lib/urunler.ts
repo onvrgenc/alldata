@@ -1,13 +1,13 @@
 export type Urun = {
   slug: "tarama" | "sur" | "gecit" | "omurga";
-  ad: string; kisa: string; baslik: string; giris: string; durum: "Sırada" | "Planlandı";
+  ad: string; tur: string; kisa: string; baslik: string; giris: string; durum: "Sırada" | "Planlandı";
   ozellik: [string, string][]; soru: [string, string][];
 };
 
 export const URUNLER: Urun[] = [
   {
-    slug: "tarama", ad: "Tarama", kisa: "Zafiyet taraması ve varlık envanteri", durum: "Sırada",
-    baslik: "Neyiniz var, hangisi açık veriyor?",
+    slug: "tarama", ad: "Tarama", tur: "Zafiyet yönetimi", kisa: "Varlıkları listeler, açıkları önceliklendirir", durum: "Sırada",
+    baslik: "Açıklarınızı saldırgandan önce bulun",
     giris: "Tarama, kurumunuza ait sunucuları, siteleri ve servisleri listeler. Bulduğu açıkları önem sırasına koyar ve nasıl kapatılacağını Türkçe anlatır.",
     ozellik: [
       ["Varlık envanteri", "Alan adları, sunucular ve servisler tek listede. Her varlığın bir sorumlusu olur."],
@@ -19,8 +19,8 @@ export const URUNLER: Urun[] = [
       ["Başkasının sitesini tarayabilir miyim?", "Hayır. Sahipliği doğrulanmayan adres taranmaz."]],
   },
   {
-    slug: "sur", ad: "Sur", kisa: "Web siteleri ve internet kenarı", durum: "Planlandı",
-    baslik: "Web siteleriniz hızlı açılsın, saldırı kapıda kalsın",
+    slug: "sur", ad: "Sur", tur: "Web güvenliği", kisa: "Web sitelerinizi ve DNS'i saldırıdan korur", durum: "Planlandı",
+    baslik: "Web uygulamalarınızı saldırıya kapatın",
     giris: "Sur, sitelerinizle internet arasında durur. Alan adınızı yönetir, sayfalarınızı hızlandırır, zararlı isteği sunucunuza ulaşmadan durdurur.",
     ozellik: [
       ["DNS yönetimi", "Alan adı kayıtlarınızı tek yerden yönetir, izinsiz değişikliği bildirir."],
@@ -34,8 +34,8 @@ export const URUNLER: Urun[] = [
       ["Yanlışlıkla engellenen kullanıcı ne olur?", "Engel sayfasında bir olay numarası çıkar. Numarayı panelde aratıp isteği serbest bırakabilirsiniz."]],
   },
   {
-    slug: "gecit", ad: "Geçit", kisa: "Yeni nesil güvenlik duvarı ve VPN", durum: "Planlandı",
-    baslik: "Ağınızın kapısında kimin geçeceğine siz karar verin",
+    slug: "gecit", ad: "Geçit", tur: "Güvenlik duvarı", kisa: "Ağa giriş ve çıkışı denetler, VPN sağlar", durum: "Planlandı",
+    baslik: "Ağınıza kimin gireceğini siz belirleyin",
     giris: "Geçit; güvenlik duvarını, saldırı engellemeyi, VPN'i ve şube bağlantılarını aynı ekranda toplar. Her kuralın sahibi, nedeni ve bitiş tarihi olur.",
     ozellik: [
       ["Güvenlik duvarı", "Kimin nereye bağlanacağını kullanıcı, birim ve uygulama düzeyinde belirler."],
@@ -49,8 +49,8 @@ export const URUNLER: Urun[] = [
       ["Süresi dolan kural ne olur?", "Bitiş tarihinden önce sahibine sorulur. Yanıt gelmezse kural kapanmaz, yöneticinin listesine düşer."]],
   },
   {
-    slug: "omurga", ad: "Omurga", kisa: "Anahtar, Wi-Fi ve ağ yönetimi", durum: "Planlandı",
-    baslik: "Anahtarlar, Wi-Fi ve bütün cihazlar tek ekranda",
+    slug: "omurga", ad: "Omurga", tur: "Ağ yönetimi", kisa: "Anahtar, Wi-Fi ve cihazları yönetir", durum: "Planlandı",
+    baslik: "Bütün ağ altyapınızı tek yerden yönetin",
     giris: "Omurga; anahtarları, yönlendiricileri ve erişim noktalarını tek yerden yönetir. Hangi cihaz düştü, hangi ayar değişti, tek bakışta görürsünüz.",
     ozellik: [
       ["Anahtar ve yönlendirici yönetimi", "Portları, sanal ağları ve yönlendirmeyi tek ekrandan ayarlar."],

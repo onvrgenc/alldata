@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Alt from "@/components/Alt";
-import Cagri from "@/components/Cagri";
-import SayfaBasi from "@/components/SayfaBasi";
+import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
 
 export const metadata: Metadata = { title: "Kurulum" };
@@ -23,8 +22,8 @@ export default function Kurulum() {
       <Ust />
       <main id="icerik">
         <SayfaBasi baslik="Nereye kurulacağına siz karar verin" metin="Üç kurulum biçimi planlıyoruz. Hepsinde aynı ürünler ve aynı panel var." />
-        <section className="secenek">{SECENEK.map(([a, k, ...m]) => <div key={a}><h2>{a}</h2><p>{k}</p><ul>{m.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</section>
-        <section className="nasil"><h2>Kurulduktan sonra</h2><ol>{ADIM.map(([b, m]) => <li key={b}><h3>{b}</h3><p>{m}</p></li>)}</ol></section>
+        <section className="secenek"><div className="kap">{SECENEK.map(([a, k, ...m]) => <div key={a}><h2>{a}</h2><p>{k}</p><ul>{m.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></section>
+        <section className="nasil"><div className="kap"><h2>Kurulduktan sonra</h2><ol>{ADIM.map(([b, m]) => <li key={b}><h3>{b}</h3><p>{m}</p></li>)}</ol></div></section>
         <Cagri />
       </main>
       <Alt />

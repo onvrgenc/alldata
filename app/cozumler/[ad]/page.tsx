@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
-import Cagri from "@/components/Cagri";
+import Ekran from "@/components/Ekranlar";
 import Ikon from "@/components/Ikon";
-import SayfaBasi from "@/components/SayfaBasi";
+import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
 import { COZUMLER } from "@/lib/cozumler";
 import { URUNLER } from "@/lib/urunler";
@@ -27,15 +27,14 @@ export default async function CozumSayfasi({ params }: P) {
       <Ust />
       <main id="icerik">
         <SayfaBasi baslik={c.baslik} metin={c.giris} />
-        <section className="dertler">
+        <section className="dertler"><div className="kap">
+          <h2>Sık karşılaşılan sorunlar</h2>
           {c.dert.map(([d, y, u]) => (
-            <div key={d}>
-              <h2>{d}</h2>
-              <div className="yanit"><p>{y}</p><Link href={`/urunler/${u}`}><Ikon ad={u} />{URUNLER.find((x) => x.slug === u)!.ad} yapar</Link></div>
-            </div>
+            <div key={d} className="dert"><h3>{d}</h3><p>{y}</p><Link href={`/urunler/${u}`}><Ikon ad={u} />{URUNLER.find((x) => x.slug === u)!.ad}</Link></div>
           ))}
-        </section>
-        <nav className="diger-cozum" aria-label="Diğer kurumlar">{COZUMLER.filter((x) => x !== c).map((x) => <Link key={x.slug} href={`/cozumler/${x.slug}`}>{x.ad}</Link>)}</nav>
+        </div></section>
+        <section className="urun-ekran acik"><div className="kap"><Ekran slug={c.dert[0][2]} /></div></section>
+        <nav className="diger-cozum" aria-label="Diğer kurumlar"><div className="kap">{COZUMLER.filter((x) => x !== c).map((x) => <Link key={x.slug} href={`/cozumler/${x.slug}`}>{x.ad}</Link>)}</div></nav>
         <Cagri />
       </main>
       <Alt />

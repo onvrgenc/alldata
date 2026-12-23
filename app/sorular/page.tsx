@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Alt from "@/components/Alt";
-import Cagri from "@/components/Cagri";
-import SayfaBasi from "@/components/SayfaBasi";
+import { Cagri, SayfaBasi } from "@/components/Parca";
 import Sorular from "@/components/Sorular";
 import Ust from "@/components/Ust";
 import { SORULAR } from "@/lib/sorular";
@@ -14,7 +13,7 @@ export default function SorularSayfasi() {
       <Ust />
       <main id="icerik">
         <SayfaBasi baslik="Sık sorulanlar" metin="Yanıtını bulamadığınız soruyu bize yazabilirsiniz." />
-        {SORULAR.map(([b, l]) => <section key={b} className="sorular"><h2>{b}</h2><Sorular liste={l} /></section>)}
+        {SORULAR.map(([b, l]) => <section key={b} className="sorular"><div className="kap"><h2>{b}</h2><Sorular liste={l} /></div></section>)}
         <Cagri />
       </main>
       <Alt />
