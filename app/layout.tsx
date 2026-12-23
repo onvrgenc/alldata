@@ -3,9 +3,9 @@ import "@fontsource-variable/archivo/standard.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "AllData: Kurum ağları için koruma platformu", template: "%s | AllData" },
+  title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },
   description:
-    "Web uygulamalarınızı, ağ geçidinizi ve iç ağınızı tek Türkçe panelden korumanız için Türkiye'de geliştiriliyor.",
+    "Açıkları bulan, saldırıları durduran ve ağınızı izleyen siber güvenlik platformu. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",
 };
 
 export const viewport: Viewport = { themeColor: "#0d3b45" };

@@ -12,6 +12,8 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 ## Yapı
 
 - `app/page.tsx`: ana sayfa
+- `app/urunler/[ad]/page.tsx`: ürün sayfaları, içerik `lib/urunler.ts` dosyasından gelir
+- `app/iletisim/page.tsx`: görüşme formu, e-posta uygulamasında taslak açar
 - `app/panel/page.tsx`: panel tanıtım ekranı
 - `components/KalePlani.tsx`: üç koruma katmanını gösteren etkileşimli plan
 - `app/globals.css`: renk, yazı ve yerleşim kuralları
