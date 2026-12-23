@@ -27,6 +27,18 @@ function yay(a: V, b: V, t: number): V {
   return [(a[0] * p + b[0] * q) * h, (a[1] * p + b[1] * q) * h, (a[2] * p + b[2] * q) * h];
 }
 
+/* Küre ilk ekranı doldurur; Türkiye yazıların dışında kalan boşluğa denk gelir. */
+function yerlesim(w: number, h: number) {
+  const dar = w < 860;
+  const R = dar ? Math.max(w * 0.84, h * 0.4) : Math.max(h * 0.74, w * 0.36);
+  return { R, cx: dar ? w * 0.52 : w * 0.7, cy: (dar ? h * 0.6 : h * 0.46) + R * 0.22, salinim: dar ? 16 : 26 };
+}
+const yumusak = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
+const sinir = (u: number) => Math.min(1, Math.max(0, u));
+
+/* Açılış süreleri (sn): dünya oluşur, sonra ilk ekrandaki yerine geçer. */
+const OLUS = 2.4, GECIS = 1.5;
+
 /* Noktalardan 3 boyutlu dünya. Çizgiler temsilîdir, gerçek trafik göstermez. */
 export default function Dunya() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -36,6 +48,9 @@ export default function Dunya() {
     const bit = Uint8Array.from(atob(KARA), (c) => c.charCodeAt(0));
     const kara: V[] = [];
     for (let i = 0; i < N; i++) if (bit[i >> 3] & (1 << (i & 7))) kara.push(nokta(i, N));
+    const uzaklik = kara.map((v) => Math.acos(Math.max(-1, Math.min(1, v[0] * ANKARA[0] + v[1] * ANKARA[1] + v[2] * ANKARA[2]))) / Math.PI);
+    const kok = document.documentElement;
+    let acilis = kok.dataset.acilis === "1", ilk = -1;
     const tr = TURKIYE.map((i) => nokta(i, TN));
     let W = 0, H = 0, D = 1, kare = 0, gorunur = true;
 
@@ -45,17 +60,28 @@ export default function Dunya() {
     };
 
     const ciz = (ms: number) => {
-      const t = ms / 1000, dar = W < 860;
-      /* Küre ekranı doldurur; Türkiye yazıların dışında kalan boşluğa denk gelir. */
-      const R = dar ? Math.max(W * 0.84, H * 0.4) : Math.max(H * 0.74, W * 0.36);
-      const cx = dar ? W * 0.52 : W * 0.7, cy = (dar ? H * 0.6 : H * 0.46) + R * 0.22;
-      const lon = (33 + Math.sin(t * 0.16) * (dar ? 16 : 26)) * RAD, lat = 27 * RAD;
+      if (ilk < 0) ilk = ms;
+      const gecen = (ms - ilk) / 1000;
+      if (acilis && (!kok.dataset.acilis || gecen >= OLUS + GECIS)) {
+        acilis = false; delete kok.dataset.acilis; boyut();
+        try { sessionStorage.setItem("acilis", "1"); } catch {}
+      }
+      if (acilis && gecen >= OLUS) kok.dataset.acilis = "2";
+      const e = acilis ? yumusak(sinir((gecen - OLUS) / GECIS)) : 1;
+      const acil = acilis ? 1 - (1 - sinir(gecen / OLUS)) ** 2 : 1;
+      const t = ms / 1000;
+      const kutu = acilis ? cv.parentElement!.getBoundingClientRect() : { left: 0, top: 0, width: W, height: H };
+      const y = yerlesim(kutu.width, kutu.height), R0 = Math.min(W * 0.38, H * 0.3);
+      const R = R0 + (y.R - R0) * e;
+      const cx = W / 2 + (kutu.left + y.cx - W / 2) * e, cy = H * 0.44 + (kutu.top + y.cy - H * 0.44) * e;
+      const lon = (33 + Math.sin(t * 0.16) * y.salinim - (acilis ? 230 * (1 - sinir(gecen / (OLUS + GECIS * 0.7))) ** 3 : 0)) * RAD, lat = 27 * RAD;
       const cl = Math.cos(lon), sl = Math.sin(lon), cf = Math.cos(lat), sf = Math.sin(lat);
       const don = (v: V): V => {
         const a = v[0] * cl - v[2] * sl, c = v[0] * sl + v[2] * cl;
         return [cx + a * R, cy - (v[1] * cf - c * sf) * R, v[1] * sf + c * cf];
       };
       x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
+      if (acilis) { x.fillStyle = "#0d3b45"; x.fillRect(0, 0, W, H); }
 
       const g = x.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R);
       g.addColorStop(0, "#155563"); g.addColorStop(1, "#0a2f38");
@@ -69,8 +95,9 @@ export default function Dunya() {
       x.fillStyle = "#a9dcd8";
       for (let k = 0; k < 4; k++) {
         x.globalAlpha = 0.25 + k * 0.25; x.beginPath();
-        for (const v of kara) {
-          const p = don(v);
+        for (let i = 0; i < kara.length; i++) {
+          if (uzaklik[i] > acil) continue;
+          const p = don(kara[i]);
           if (p[2] <= 0.02 || Math.min(3, (p[2] * 4) | 0) !== k) continue;
           const s = b * (0.5 + p[2] * 0.6); x.rect(p[0] - s / 2, p[1] - s / 2, s, s);
         }
@@ -81,6 +108,7 @@ export default function Dunya() {
       x.fill();
 
       const A = don(ANKARA);
+      x.globalAlpha = e;
       for (let i = 0; i < 11; i++) {
         const f = t / SURE + i / 11 + rast(i) * 0.4, tur = Math.floor(f), u = f - tur;
         const kaynak = kara[Math.floor(rast(i * 7 + tur * 13) * kara.length)];
@@ -108,7 +136,8 @@ export default function Dunya() {
       /* Türkiye çevresindeki koruma halkası */
       const n = 0.5 + 0.5 * Math.sin(t * 2.2);
       x.strokeStyle = `rgba(255,255,255,${0.5 + n * 0.4})`; x.lineWidth = Math.max(1.5, R / 170);
-      x.beginPath(); x.ellipse(A[0], A[1], R * 0.215, R * 0.2, 0, 0, 7); x.stroke();
+      if (A[2] > 0) { x.beginPath(); x.ellipse(A[0], A[1], R * 0.215, R * 0.2, 0, 0, 7); x.stroke(); }
+      x.globalAlpha = 1;
     };
 
     const dongu = (ms: number) => { if (gorunur) { ciz(ms); kare = requestAnimationFrame(dongu); } };

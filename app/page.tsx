@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Acilis from "@/components/Acilis";
 import Alt from "@/components/Alt";
 import Demo from "@/components/Demo";
 import Dunya from "@/components/Dunya";
@@ -40,6 +41,7 @@ const SORU: [string, string][] = [
 export default function AnaSayfa() {
   return (
     <>
+      <Acilis />
       <Ust />
       <main id="icerik">
         <section className="kahraman">

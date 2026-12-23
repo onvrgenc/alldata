@@ -91,6 +91,23 @@ a { color: inherit; }
 .ilk-ekran::before { content: ""; position: absolute !important; z-index: 1; inset: 0; background: linear-gradient(90deg, rgb(13 59 69 / .92) 0%, rgb(13 59 69 / .74) 34%, rgb(13 59 69 / 0) 58%), linear-gradient(0deg, var(--petrol) 0%, rgb(13 59 69 / 0) 16%); }
 .ilk-ekran .koyu-bos:not(:hover) { background: rgb(8 42 50 / .72); }
 .dunya { position: absolute; inset: 0; width: 100%; height: 100%; }
+.acilis { display: none; }
+[data-acilis] { overflow: hidden; background: var(--petrol); }
+[data-acilis] .dunya { position: fixed; width: 100vw; height: 100%; }
+[data-acilis] .acilis { display: flex; position: fixed; inset: 0; z-index: 20; flex-direction: column; align-items: center; gap: 20px; padding-top: calc(78vh + 8px); padding-top: calc(78svh + 8px); transition: opacity .4s; }
+.acilis .logo { color: #fff; font-size: 1.9rem; }
+.acilis-cizgi { width: 170px; height: 3px; background: #2b6570; position: relative; overflow: hidden; }
+.acilis-cizgi::after { content: ""; position: absolute; inset: 0; background: #4fd1c5; transform-origin: left; animation-name: dolsun; animation-duration: 2.4s; animation-timing-function: ease-out; animation-fill-mode: both; }
+@keyframes dolsun { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.acilis button { position: absolute; right: 16px; top: 16px; font: inherit; font-weight: 600; color: #dbe7e8; background: none; border: 0; padding: 12px 16px; cursor: pointer; }
+.acilis :focus-visible { outline-color: #fff; }
+[data-acilis="1"] .dunya { z-index: 10; }
+.bildiri { position: relative; z-index: 6; }
+.bildiri, .ust, .kahraman-metin, .ilk-ekran .dugmeler, .hatlar, .ilk-ekran::before { transition: opacity .9s .45s, transform .9s .45s; }
+[data-acilis="1"] :is(.bildiri, .ust, .kahraman-metin, .dugmeler, .hatlar), [data-acilis="1"] .ilk-ekran::before { opacity: 0; transition: none; }
+[data-acilis="1"] :is(.bildiri, .ust) { transform: translateY(-40px); }
+[data-acilis="1"] :is(.kahraman-metin, .dugmeler) { transform: translateY(24px); }
+[data-acilis="2"] .acilis { opacity: 0; pointer-events: none; }
 .kahraman-metin { max-width: 640px; display: grid; gap: 22px; }
 .kahraman h1 { color: #fff; font-size: clamp(2.3rem, 4.9vw, 4.7rem); line-height: 1.01; }
 .kahraman-metin p { font-size: clamp(1.12rem, 1.4vw, 1.3rem); color: #dbe7e8; }
