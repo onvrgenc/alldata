@@ -3,9 +3,9 @@
 import { useGorunce } from "./Gorunce";
 
 const IZ: [string, string, string, number, number][] = [
-  ["21:41", "Sur", "Bir hesap için 340 başarısız giriş", 12, 0],
-  ["21:58", "Geçit", "Aynı hesap yeni bir konumdan bağlandı", 48, 1],
-  ["22:03", "Omurga", "Bağlantı, dosya sunucusunu taramaya başladı", 70, 2],
+  ["21:41", "AD WAF", "Bir hesap için 340 başarısız giriş", 12, 0],
+  ["21:58", "AD VPN", "Aynı hesap yeni bir konumdan bağlandı", 48, 1],
+  ["22:03", "AD Switch", "Bağlantı, dosya sunucusunu taramaya başladı", 70, 2],
 ];
 
 /* Üç ayrı kaydın tek olaya bağlanması. */

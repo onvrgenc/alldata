@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [["sur", "ad-waf"], ["gecit", "ad-firewall"], ["omurga", "ad-switch"], ["tarama", "ad-scanner"]].map(([a, b]) => ({ source: `/urunler/${a}`, destination: `/urunler/${b}`, permanent: true }));
+  },
   async headers() {
     return [
       {

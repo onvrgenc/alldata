@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { COZUMLER } from "@/lib/cozumler";
-import { URUNLER } from "@/lib/urunler";
+import { GRUPLAR, URUNLER } from "@/lib/urunler";
 import Ikon from "./Ikon";
 import Logo from "./Logo";
 
@@ -28,10 +28,13 @@ export default function Ust() {
   const simdi = (h: string) => (yol === h ? { "aria-current": "page" as const } : {});
   const kapat = () => setAcik("");
 
-  const urunler = URUNLER.map((u) => (
-    <Link key={u.slug} href={`/urunler/${u.slug}`} onClick={kapat} {...simdi(`/urunler/${u.slug}`)} className="mega-urun">
-      <Ikon ad={u.slug} /><span><strong>{u.ad} <em>{u.tur}</em></strong>{u.kisa}</span>
-    </Link>
+  const urunler = GRUPLAR.map((g) => (
+    <div key={g.kod} className="mega-grup">
+      <p>{g.ad}</p>
+      {URUNLER.filter((u) => u.grup === g.kod).map((u) => (
+        <Link key={u.slug} href={`/urunler/${u.slug}`} onClick={kapat} {...simdi(`/urunler/${u.slug}`)}><Ikon ad={u.ikon} /><span><strong>{u.ad}</strong>{u.tur}</span></Link>
+      ))}
+    </div>
   ));
   const cozumler = COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`} onClick={kapat} {...simdi(`/cozumler/${c.slug}`)}><strong>{c.ad}</strong><span>{c.dert[0][0]}</span></Link>);
 
@@ -43,7 +46,7 @@ export default function Ust() {
         <div className="kap ust-ic">
         <Link href="/" aria-label="AllData ana sayfa" className="ust-logo" onClick={kapat}><Logo /></Link>
         <nav aria-label="Ana menü" className="genis">
-          <button type="button" aria-expanded={acik === "urunler"} data-burada={yol.startsWith("/urunler") || undefined} onClick={degis("urunler")}>Platform</button>
+          <button type="button" aria-expanded={acik === "urunler"} data-burada={yol.startsWith("/urunler") || undefined} onClick={degis("urunler")}>Ürünler</button>
           <button type="button" aria-expanded={acik === "cozumler"} data-burada={yol.startsWith("/cozumler") || undefined} onClick={degis("cozumler")}>Çözümler</button>
           {DUZ.map(([h, a]) => <Link key={h} href={h} {...simdi(h)}>{a}</Link>)}
         </nav>
@@ -54,11 +57,11 @@ export default function Ust() {
         <button type="button" className="mobil-ac" aria-expanded={acik === "mobil"} aria-label={acik === "mobil" ? "Menüyü kapat" : "Menüyü aç"} onClick={degis("mobil")}><i /><i /></button>
         </div>
 
-        {acik === "urunler" && <div className="mega"><div className="kap"><div className="mega-liste">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-hepsi"><strong>Platforma genel bakış</strong><span>Mimari, yetenekler ve ortak panel</span></Link></div></div>}
+        {acik === "urunler" && <div className="mega mega-urunler"><div className="kap"><div className="mega-gruplar">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-alt"><strong>Bütün ürünleri birlikte görün</strong><span>AD, AllData&apos;nın kısaltmasıdır</span></Link></div></div>}
         {acik === "cozumler" && <div className="mega"><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Kurumunuza göre başlangıç noktası</span></Link></div></div>}
         {acik === "mobil" && (
           <nav aria-label="Mobil menü" className="mobil">
-            <details open><summary>Platform</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Platforma genel bakış</Link></div></details>
+            <details open><summary>Ürünler</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Bütün ürünler</Link></div></details>
             <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün kurumlar</Link></div></details>
             {DUZ.map(([h, a]) => <Link key={h} href={h} onClick={kapat} {...simdi(h)} className="mobil-ana">{a}</Link>)}
             <Link href="/panel" onClick={kapat} className="mobil-ana">Panel tanıtımı</Link>

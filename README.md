@@ -19,6 +19,7 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 - `components/KomutaMerkezi.tsx`: ortak panel ekranı
 - `components/Mimari.tsx`: dört katmanlı mimari çizimi
 - `components/Ekranlar.tsx`: ürün ekranları
+- `components/Foto.tsx`, `public/urun`: ürün prototip görselleri; 3 boyutlu kaynakları `gorsel-kaynak` klasöründe
 - `app/stil.css`: bütün stiller, renkler en üstte tanımlı
 
 ## Kurallar

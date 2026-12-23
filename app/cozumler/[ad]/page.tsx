@@ -7,7 +7,7 @@ import Ikon from "@/components/Ikon";
 import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
 import { COZUMLER } from "@/lib/cozumler";
-import { URUNLER } from "@/lib/urunler";
+import { urunBul } from "@/lib/urunler";
 
 type P = { params: Promise<{ ad: string }> };
 export const dynamicParams = false;
@@ -30,7 +30,7 @@ export default async function CozumSayfasi({ params }: P) {
         <section className="dertler"><div className="kap">
           <h2>Sık karşılaşılan sorunlar</h2>
           {c.dert.map(([d, y, u]) => (
-            <div key={d} className="dert"><h3>{d}</h3><p>{y}</p><Link href={`/urunler/${u}`}><Ikon ad={u} />{URUNLER.find((x) => x.slug === u)!.ad}</Link></div>
+            <div key={d} className="dert"><h3>{d}</h3><p>{y}</p><Link href={`/urunler/${u}`}><Ikon ad={urunBul(u).ikon} />{urunBul(u).ad}</Link></div>
           ))}
         </div></section>
         <section className="urun-ekran acik"><div className="kap"><Ekran slug={c.dert[0][2]} /></div></section>

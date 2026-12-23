@@ -1,7 +1,8 @@
 export const SORULAR: [string, [string, string][]][] = [
   ["Genel", [
     ["AllData ne yapar?", "Web sitelerinizi korur, ağınıza kimin gireceğini denetler ve ağ cihazlarınızı yönetir. Bunların hepsini tek ekranda toplar."],
-    ["Şu anda kullanılabiliyor mu?", "Henüz değil. Tasarım ve ilk ürün olan Tarama üzerinde çalışıyoruz. Erken kullanıcı olmak isteyen kurumlarla görüşüyoruz."],
+    ["Ürün adlarındaki AD ne demek?", "AllData'nın kısaltmasıdır. Dizin hizmetleriyle bir ilgisi yoktur."],
+    ["Şu anda kullanılabiliyor mu?", "Henüz değil. Tasarım ve ilk ürün olan AD Scanner üzerinde çalışıyoruz. Erken kullanıcı olmak isteyen kurumlarla görüşüyoruz."],
     ["Bütün ürünleri birlikte almak zorunda mıyız?", "Hayır. Tek ürünle başlayabilir, sonra diğerlerini aynı ekrana ekleyebilirsiniz."],
     ["Fiyatı ne olacak?", "Fiyatlar henüz belli değil. Erken kullanıcı kurumlarla kapsamı birlikte belirliyoruz."],
   ]],

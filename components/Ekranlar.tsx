@@ -1,4 +1,4 @@
-import type { Urun } from "@/lib/urunler";
+import { urunBul } from "@/lib/urunler";
 import Ikon from "./Ikon";
 
 const Cubuk = ({ v }: { v: number }) => <span className="cubuk"><i style={{ width: `${v}%` }} /></span>;
@@ -27,7 +27,7 @@ function Gecit() {
   );
 }
 function Omurga() {
-  const D: [number, number, string, string?][] = [[230, 34, "Geçit"], [230, 112, "Merkez anahtar"], [60, 206, "Kat 1"], [173, 206, "Kat 2"], [287, 206, "Kat 3", "k"], [400, 206, "Sunucular"]];
+  const D: [number, number, string, string?][] = [[230, 34, "Firewall"], [230, 112, "Merkez anahtar"], [60, 206, "Kat 1"], [173, 206, "Kat 2"], [287, 206, "Kat 3", "k"], [400, 206, "Sunucular"]];
   return (
     <div className="e-iki e-ag">
       <svg viewBox="0 0 460 250" role="img" aria-label="Ağ haritası. Kat 3 anahtarının bağlantısı kopuk.">
@@ -53,15 +53,19 @@ function Tarama() {
     </>
   );
 }
-const E = { sur: Sur, gecit: Gecit, omurga: Omurga, tarama: Tarama };
-const BAS = { sur: "İstekler", gecit: "Erişim kuralları", omurga: "Ağ haritası", tarama: "Bulgular" };
+const OZEL = { waf: Sur, firewall: Gecit, switch: Omurga, scanner: Tarama };
 
-export default function Ekran({ slug }: { slug: Urun["slug"] }) {
-  const X = E[slug];
+export default function Ekran({ slug }: { slug: string }) {
+  const u = urunBul(slug), X = u.ekran && OZEL[u.ekran];
   return (
     <div className="ekran">
-      <div className="ekran-ust"><Ikon ad={slug} /><strong>{BAS[slug]}</strong><span>Örnek veri</span></div>
-      <div className="ekran-ic"><X /></div>
+      <div className="ekran-ust"><Ikon ad={u.ikon} /><strong>{u.ekranBas}</strong><span>Örnek veri</span></div>
+      <div className="ekran-ic">
+        {X ? <X /> : (
+          <table className="e-tablo e-dort"><thead><tr>{u.kolon!.map((k) => <th key={k}>{k}</th>)}</tr></thead>
+            <tbody>{u.satir!.map(([a, b, c, d, r]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td><td><em className={r}>{d}</em></td></tr>)}</tbody></table>
+        )}
+      </div>
     </div>
   );
 }

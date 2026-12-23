@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { URUNLER, type Urun } from "@/lib/urunler";
+import { GRUPLAR, URUNLER } from "@/lib/urunler";
 import { useGorunce } from "./Gorunce";
 import Ikon from "./Ikon";
 
@@ -30,7 +30,6 @@ const Kutu = ({ x, y, w, d, h, c = "" }: { x: number; y: number; w: number; d: n
   </g>
 );
 
-const SIRA: Urun["slug"][] = ["sur", "gecit", "omurga", "tarama"];
 const Z = [0, 118, 236, 354];
 
 export default function Mimari() {
@@ -53,7 +52,7 @@ export default function Mimari() {
 
   return (
     <div className="mimari" ref={ref} data-oyna={oyna || undefined}>
-      <svg viewBox="-300 -170 600 740" role="img" aria-label="Dört katmanlı mimari: üstte Sur, altında Geçit, Omurga ve en altta Tarama. Kırmızı trafik üst katmanlarda duruyor, mavi trafik alta ulaşıyor.">
+      <svg viewBox="-300 -170 600 740" role="img" aria-label="Dört katmanlı mimari: üstte web güvenliği, altında ağ güvenliği, ağ altyapısı ve en altta yönetim. Kırmızı trafik üst katmanlarda duruyor, mavi trafik alta ulaşıyor.">
         {[3, 2, 1, 0].map((i) => (
           <g key={i} transform={`translate(0 ${Z[i]})`} onClick={() => { setS(i); setElle(true); }}>
             {i < 3 && [[-60, 0, "m"], [40, -50, "m"], [0, 70, "m"]].map(([x, y], k) => (
@@ -66,15 +65,12 @@ export default function Mimari() {
         {[[80, 40, -12, 0], [-90, 60, 108, 1.4]].map(([x, y, son, g], k) => <line key={k} x1={(x - y) * C} y1={k ? 60 : -150} x2={(x - y) * C} y2={(x + y) / 2 + son} className="isin kir" style={{ animationDelay: `-${g}s` }} />)}
       </svg>
       <div className="mimari-liste">
-        {SIRA.map((slug, i) => {
-          const u = URUNLER.find((x) => x.slug === slug)!;
-          return (
-            <div key={slug} className={s === i ? "acik" : ""}>
-              <button type="button" aria-expanded={s === i} onClick={() => { setS(i); setElle(true); }}><Ikon ad={slug} /><span><strong>{u.ad}</strong>{u.tur}</span></button>
-              <div className="mimari-metin"><div><p>{u.giris}</p><Link href={`/urunler/${slug}`} className="bag" tabIndex={s === i ? 0 : -1}>{u.ad} ayrıntıları</Link></div></div>
-            </div>
-          );
-        })}
+        {GRUPLAR.map((g, i) => (
+          <div key={g.kod} className={s === i ? "acik" : ""}>
+            <button type="button" aria-expanded={s === i} onClick={() => { setS(i); setElle(true); }}><Ikon ad={g.ikon} /><span><strong>{g.ad}</strong>{URUNLER.filter((u) => u.grup === g.kod).map((u) => u.ad).join(", ")}</span></button>
+            <div className="mimari-metin"><div><p>{g.metin}</p><p className="mimari-bag">{URUNLER.filter((u) => u.grup === g.kod).map((u) => <Link key={u.slug} href={`/urunler/${u.slug}`} tabIndex={s === i ? 0 : -1}>{u.ad}</Link>)}</p></div></div>
+          </div>
+        ))}
       </div>
     </div>
   );

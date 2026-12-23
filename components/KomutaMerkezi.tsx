@@ -5,14 +5,14 @@ import { useGorunce } from "./Gorunce";
 import Ikon from "./Ikon";
 
 const OLAY: [string, string, string, "y" | "o" | "d", string][] = [
-  ["Sur", "Parola denemesi engellendi", "203.0.113.24", "y", "Engellendi"],
-  ["Geçit", "Yeni konumdan VPN bağlantısı", "o.yilmaz", "o", "Doğrulama bekliyor"],
-  ["Omurga", "Anahtar yanıt vermiyor", "sw-kat3", "y", "Ekibe atandı"],
-  ["Sur", "Veritabanı komutu içeren istek", "198.51.100.7", "y", "Engellendi"],
-  ["Tarama", "Web sunucusunda güncelleme eksik", "basvuru.kurum.example", "o", "Sorumlusuna gönderildi"],
-  ["Omurga", "Ağda yeni cihaz görüldü", "10.20.4.118", "d", "Ayrı ağa alındı"],
-  ["Geçit", "Süresi dolan kural", "Bakım firması erişimi", "d", "Onay bekliyor"],
-  ["Sur", "Sertifika 9 gün sonra bitiyor", "eposta.kurum.example", "o", "Yenileme planlandı"],
+  ["AD WAF", "Parola denemesi engellendi", "203.0.113.24", "y", "Engellendi"],
+  ["AD VPN", "Yeni konumdan VPN bağlantısı", "o.yilmaz", "o", "Doğrulama bekliyor"],
+  ["AD Switch", "Anahtar yanıt vermiyor", "sw-kat3", "y", "Ekibe atandı"],
+  ["AD WAF", "Veritabanı komutu içeren istek", "198.51.100.7", "y", "Engellendi"],
+  ["AD Scanner", "Web sunucusunda güncelleme eksik", "basvuru.kurum.example", "o", "Sorumlusuna gönderildi"],
+  ["AD NAC", "Ağda yeni cihaz görüldü", "10.20.4.118", "d", "Ayrı ağa alındı"],
+  ["AD Firewall", "Süresi dolan kural", "Bakım firması erişimi", "d", "Onay bekliyor"],
+  ["AD WAF", "Sertifika 9 gün sonra bitiyor", "eposta.kurum.example", "o", "Yenileme planlandı"],
 ];
 const saat = (n: number) => { const d = 22 * 60 + 47 - n * 3 + 24 * 60; return `${String(Math.floor(d / 60) % 24).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`; };
 
@@ -74,7 +74,7 @@ export default function KomutaMerkezi({ tam = false }: { tam?: boolean }) {
   const satir = Array.from({ length: tam ? 7 : 5 }, (_, i) => ({ s: n - i, o: OLAY[(((n - i) % OLAY.length) + OLAY.length) % OLAY.length], i }));
   return (
     <div ref={ref} className={tam ? "km km-tam" : "km"}>
-      <div className="km-yan" aria-hidden="true">{["durum", "olay", "varlik", "sur", "gecit", "omurga", "rapor", "kullanici"].map((i, k) => <span key={i} className={k ? "" : "secili"}><Ikon ad={i} /></span>)}</div>
+      <div className="km-yan" aria-hidden="true">{["durum", "olay", "varlik", "waf", "firewall", "switch", "rapor", "kullanici"].map((i, k) => <span key={i} className={k ? "" : "secili"}><Ikon ad={i} /></span>)}</div>
       <div className="km-ana">
         <div className="km-ust"><strong>Genel durum</strong><span className="km-canli">Örnek veri</span><span className="km-aralik">Son 24 saat</span></div>
         <dl className="km-sayi">
@@ -86,8 +86,8 @@ export default function KomutaMerkezi({ tam = false }: { tam?: boolean }) {
         <div className="km-orta">
           <div className="km-kutu"><h3>Trafik <span><i className="mavi" />Geçen<i className="kir" />Engellenen</span></h3><Grafik oyna={oyna} /></div>
           <div className="km-kutu km-saglik">
-            <h3>Katmanlar</h3>
-            {[["sur", "Sur", "14 uygulama", "İyi", "i"], ["gecit", "Geçit", "46 kural", "2 onay", "o"], ["omurga", "Omurga", "415 cihaz", "1 arıza", "y"], ["tarama", "Tarama", "128 varlık", "İyi", "i"]].map(([k, a, m, d, r]) => (
+            <h3>Ürünler</h3>
+            {[["waf", "AD WAF", "14 uygulama", "İyi", "i"], ["firewall", "AD Firewall", "46 kural", "2 onay", "o"], ["switch", "AD Switch", "38 cihaz", "1 arıza", "y"], ["scanner", "AD Scanner", "128 varlık", "İyi", "i"]].map(([k, a, m, d, r]) => (
               <p key={k}><Ikon ad={k} /><b>{a}</b><span>{m}</span><em className={r}>{d}</em></p>
             ))}
           </div>
