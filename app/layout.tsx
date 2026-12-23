@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo/standard.css";
 import "./globals.css";
+import "./sayfalar.css";
 
 export const metadata: Metadata = {
   title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },

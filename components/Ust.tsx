@@ -1,49 +1,68 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { COZUMLER } from "@/lib/cozumler";
 import { URUNLER } from "@/lib/urunler";
+import Ikon from "./Ikon";
 import Logo from "./Logo";
 
-const Urunler = () => (
-  <>{URUNLER.map((u) => (
-    <Link key={u.slug} href={`/urunler/${u.slug}`}><strong>{u.ad}</strong><span>{u.kisa}</span></Link>
-  ))}</>
-);
+const DUZ: [string, string][] = [["/kurulum", "Kurulum"], ["/yol-haritasi", "Yol haritası"], ["/sorular", "Sorular"]];
 
 export default function Ust() {
+  const yol = usePathname();
+  const [acik, setAcik] = useState<"" | "urunler" | "cozumler" | "mobil">("");
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => setAcik(""), [yol]);
+  useEffect(() => {
+    if (!acik) return;
+    const tus = (e: KeyboardEvent) => e.key === "Escape" && setAcik("");
+    const tik = (e: PointerEvent) => !ref.current!.contains(e.target as Node) && setAcik("");
+    addEventListener("keydown", tus); addEventListener("pointerdown", tik);
+    document.documentElement.classList.toggle("menu-acik", acik === "mobil");
+    return () => { removeEventListener("keydown", tus); removeEventListener("pointerdown", tik); document.documentElement.classList.remove("menu-acik"); };
+  }, [acik]);
+
+  const degis = (a: typeof acik) => () => setAcik(acik === a ? "" : a);
+  const simdi = (h: string) => (yol === h ? { "aria-current": "page" as const } : {});
+  const kapat = () => setAcik("");
+
+  const urunler = URUNLER.map((u) => (
+    <Link key={u.slug} href={`/urunler/${u.slug}`} onClick={kapat} {...simdi(`/urunler/${u.slug}`)} className="mega-urun">
+      <Ikon ad={u.slug} /><span><strong>{u.ad}</strong>{u.kisa}</span>
+    </Link>
+  ));
+  const cozumler = COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`} onClick={kapat} {...simdi(`/cozumler/${c.slug}`)}>{c.ad}</Link>);
+
   return (
     <>
       <a className="atla" href="#icerik">İçeriğe geç</a>
-      <p className="bildiri">AllData geliştirme aşamasında. <Link href="/#yol">Yol haritasını görün</Link></p>
-      <header
-        className="ust"
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a")) {
-            e.currentTarget.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open"));
-          }
-        }}
-      >
-        <Link href="/" aria-label="AllData ana sayfa" className="ust-logo"><Logo /></Link>
+      <p className="bildiri">AllData geliştirme aşamasında. <Link href="/yol-haritasi">Yol haritasını görün</Link></p>
+      <header className="ust" ref={ref}>
+        <Link href="/" aria-label="AllData ana sayfa" className="ust-logo" onClick={kapat}><Logo /></Link>
         <nav aria-label="Ana menü" className="genis">
-          <details className="acilir" name="menu"><summary>Ürünler</summary><div><Urunler /></div></details>
-          <Link href="/#kapsam">Kapsam</Link>
-          <Link href="/#kurumlar">Kurumlar</Link>
-          <Link href="/#kurulum">Kurulum</Link>
-          <Link href="/#sorular">Sorular</Link>
-          <Link href="/panel">Panel</Link>
+          <button type="button" aria-expanded={acik === "urunler"} data-burada={yol.startsWith("/urunler") || undefined} onClick={degis("urunler")}>Ürünler</button>
+          <button type="button" aria-expanded={acik === "cozumler"} data-burada={yol.startsWith("/cozumler") || undefined} onClick={degis("cozumler")}>Çözümler</button>
+          {DUZ.map(([h, a]) => <Link key={h} href={h} {...simdi(h)}>{a}</Link>)}
         </nav>
-        <Link className="dugme kucuk" href="/iletisim">Görüşme isteyin</Link>
-        <details className="acilir dar">
-          <summary>Menü</summary>
-          <nav aria-label="Mobil menü">
-            <Urunler />
-            <Link href="/#kapsam"><strong>Kapsam</strong></Link>
-            <Link href="/#kurumlar"><strong>Kurumlar</strong></Link>
-            <Link href="/#kurulum"><strong>Kurulum</strong></Link>
-            <Link href="/#sorular"><strong>Sorular</strong></Link>
-            <Link href="/panel"><strong>Panel tanıtımı</strong></Link>
+        <div className="ust-sag">
+          <Link href="/panel" className="ust-panel">Paneli gör</Link>
+          <Link className="dugme kucuk" href="/iletisim">Görüşme isteyin</Link>
+        </div>
+        <button type="button" className="mobil-ac" aria-expanded={acik === "mobil"} aria-label={acik === "mobil" ? "Menüyü kapat" : "Menüyü aç"} onClick={degis("mobil")}><i /><i /></button>
+
+        {acik === "urunler" && <div className="mega"><div className="mega-liste">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-hepsi"><strong>Hepsi birlikte nasıl çalışır?</strong><span>Dört ürünü tek resimde görün</span></Link></div>}
+        {acik === "cozumler" && <div className="mega mega-dar"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Size uygun olanı bulun</strong><span>Bütün kurum türleri</span></Link></div>}
+        {acik === "mobil" && (
+          <nav aria-label="Mobil menü" className="mobil">
+            <details open><summary>Ürünler</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Hepsi birlikte</Link></div></details>
+            <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün kurumlar</Link></div></details>
+            {DUZ.map(([h, a]) => <Link key={h} href={h} onClick={kapat} {...simdi(h)} className="mobil-ana">{a}</Link>)}
+            <Link href="/panel" onClick={kapat} className="mobil-ana">Paneli gör</Link>
+            <Link className="dugme" href="/iletisim" onClick={kapat}>Görüşme isteyin</Link>
           </nav>
-        </details>
+        )}
       </header>
     </>
   );
