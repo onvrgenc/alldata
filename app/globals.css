@@ -86,10 +86,13 @@ a { color: inherit; }
 [id] { scroll-margin-top: 84px; }
 
 .kahraman { background: var(--petrol); color: #fff; padding: clamp(40px, 5vw, 72px) var(--kenar) clamp(40px, 5vw, 72px); }
-.kahraman-metin { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px clamp(32px, 6vw, 100px); align-items: end; }
+.kahraman { position: relative; overflow: hidden; }
+.kahraman > :not(canvas) { position: relative; }
+.dunya { position: absolute; right: clamp(-130px, -6vw, 0px); top: -115px; width: min(960px, 67vw); aspect-ratio: 1; }
+.kahraman-metin { max-width: 640px; display: grid; gap: 22px; }
 .kahraman h1 { color: #fff; font-size: clamp(2.3rem, 4.9vw, 4.7rem); line-height: 1.01; }
 .kahraman-metin p { font-size: clamp(1.12rem, 1.4vw, 1.3rem); color: #dbe7e8; }
-.hatlar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; margin-top: 44px; }
+.hatlar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; margin-top: clamp(80px, 13vw, 200px); }
 .hatlar h2 { font-size: 1.25rem; color: #fff; }
 .uc { padding: 26px 0; }
 .uc:nth-of-type(3) { padding-left: 26px; }
@@ -295,7 +298,8 @@ main section > h2, .plan-bas h2, .anlati h2 { font-size: clamp(1.95rem, 3.8vw, 3
   .dar { display: block; position: static; }
   .dar > nav { left: 0; right: 0; top: 100%; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; }
   .kahraman-metin, .hatlar, .duvarlar, .fark-iki, .kapsam-uc, .kapsam-alt { grid-template-columns: minmax(0, 1fr); }
-  .hatlar { margin-top: 30px; }
+  .dunya { width: 136vw; right: -18vw; top: auto; margin-top: -11vw; }
+  .hatlar { margin-top: 112vw; }
   .uc, .uc:nth-of-type(3) { padding: 16px 0; }
   .uc ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .uc li { padding: 4px 0; }

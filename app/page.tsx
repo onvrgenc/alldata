@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Alt from "@/components/Alt";
 import Demo from "@/components/Demo";
+import Dunya from "@/components/Dunya";
 import Hat from "@/components/Hat";
 import Sorular from "@/components/Sorular";
 import Ust from "@/components/Ust";
@@ -50,6 +51,7 @@ export default function AnaSayfa() {
             <Link className="dugme acik-zemin" href="/iletisim">Görüşme isteyin</Link>
             <Link className="dugme koyu-bos" href="/panel">Paneli inceleyin</Link>
           </div>
+          <Dunya />
           <Hat />
         </section>
 
