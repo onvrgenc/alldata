@@ -37,7 +37,7 @@ const yumusak = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2
 const sinir = (u: number) => Math.min(1, Math.max(0, u));
 
 /* Açılış süreleri (sn): dünya büyük halde oluşur, sonra küçülüp yerine oturur. Yazılar en son gelir. */
-const OLUS = 2, GECIS = 1.7;
+const OLUS = 2, GECIS = 1.7, YAZI = 1.4;
 
 /* Noktalardan 3 boyutlu dünya. Çizgiler temsilîdir, gerçek trafik göstermez. */
 export default function Dunya() {
@@ -52,21 +52,26 @@ export default function Dunya() {
     const kok = document.documentElement;
     let acilis = kok.dataset.acilis === "1", ilk = -1;
     const tr = TURKIYE.map((i) => nokta(i, TN));
-    let W = 0, H = 0, D = 1, kare = 0, gorunur = true;
+    let W = 0, H = 0, D = 1, kare = 0, gorunur = true, son = 0;
 
     const boyut = () => {
-      D = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * D; cv.height = H * D;
+      const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (d === D && w === W && h === H) return false;
+      D = d; W = w; H = h; cv.width = W * D; cv.height = H * D;
+      return true;
     };
 
     const ciz = (ms: number) => {
+      son = ms;
       if (ilk < 0) ilk = ms;
       const gecen = (ms - ilk) / 1000;
-      if (acilis && (!kok.dataset.acilis || gecen >= OLUS + GECIS)) {
+      if (acilis && (!kok.dataset.acilis || gecen >= OLUS + GECIS + YAZI)) {
         acilis = false; delete kok.dataset.acilis; boyut();
         try { sessionStorage.setItem("acilis", "1"); } catch {}
       }
-      if (acilis && gecen >= OLUS) kok.dataset.acilis = "2";
+      /* 3: dünya yerinde, yazılar gelirken tuval sabit kalır; yer değişimi her şey görünür olduktan sonra yapılır. */
+      const asama = gecen >= OLUS + GECIS ? "3" : gecen >= OLUS ? "2" : "1";
+      if (acilis && kok.dataset.acilis !== asama) kok.dataset.acilis = asama;
       const e = acilis ? yumusak(sinir((gecen - OLUS) / GECIS)) : 1;
       const acil = acilis ? 0.04 + 0.96 * sinir(gecen / (OLUS * 0.9)) ** 0.9 : 1;
       const t = ms / 1000;
@@ -143,7 +148,7 @@ export default function Dunya() {
 
     const dongu = (ms: number) => { if (gorunur) { ciz(ms); kare = requestAnimationFrame(dongu); } };
     const sakin = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ro = new ResizeObserver(() => { boyut(); if (sakin) ciz(2600); });
+    const ro = new ResizeObserver(() => { if (boyut()) ciz(sakin ? 2600 : son); });
     const io = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(kare); gorunur = e.isIntersecting;
       if (gorunur && !sakin) kare = requestAnimationFrame(dongu);

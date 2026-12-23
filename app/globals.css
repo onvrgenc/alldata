@@ -93,7 +93,9 @@ a { color: inherit; }
 .dunya { position: absolute; inset: 0; width: 100%; height: 100%; }
 .acilis { display: none; }
 [data-acilis] { overflow: hidden; background: var(--petrol); }
-[data-acilis] .dunya { position: fixed; width: 100vw; height: 100%; }
+@media (hover: hover) and (pointer: fine) { [data-acilis] { scrollbar-gutter: stable; } }
+[data-acilis] body { background: var(--petrol); }
+[data-acilis] .dunya { position: fixed; width: 100%; height: 100%; }
 [data-acilis] .acilis { display: flex; position: fixed; inset: 0; z-index: 20; flex-direction: column; align-items: center; gap: 20px; padding-top: 78vh; padding-top: 78svh; background: linear-gradient(0deg, var(--petrol) 12%, rgb(13 59 69 / 0) 42%); transition: opacity .5s; }
 .acilis .logo { color: #fff; font-size: 1.9rem; }
 .acilis-cizgi { width: 170px; height: 3px; background: #2b6570; position: relative; overflow: hidden; }
@@ -107,10 +109,10 @@ a { color: inherit; }
 .kahraman-metin h1 { transition-delay: .15s; }
 .kahraman-metin p { transition-delay: .4s; }
 .ilk-ekran .dugmeler { transition-delay: .6s; }
-[data-acilis] :is(.bildiri, .ust, .kahraman-metin h1, .kahraman-metin p, .dugmeler, .hatlar), [data-acilis] .ilk-ekran::before { opacity: 0; transition: none; }
-[data-acilis] :is(.bildiri, .ust) { transform: translateY(-40px); }
-[data-acilis] :is(.kahraman-metin h1, .kahraman-metin p, .dugmeler) { transform: translateY(26px); }
-[data-acilis="2"] .acilis { opacity: 0; pointer-events: none; }
+[data-acilis]:not([data-acilis="3"]) :is(.bildiri, .ust, .kahraman-metin h1, .kahraman-metin p, .dugmeler, .hatlar), [data-acilis]:not([data-acilis="3"]) .ilk-ekran::before { opacity: 0; transition: none; }
+[data-acilis]:not([data-acilis="3"]) :is(.bildiri, .ust) { transform: translateY(-40px); }
+[data-acilis]:not([data-acilis="3"]) :is(.kahraman-metin h1, .kahraman-metin p, .dugmeler) { transform: translateY(26px); }
+[data-acilis]:not([data-acilis="1"]) .acilis { opacity: 0; pointer-events: none; }
 .kahraman-metin { max-width: 640px; display: grid; gap: 22px; }
 .kahraman h1 { color: #fff; font-size: clamp(2.3rem, 4.9vw, 4.7rem); line-height: 1.01; }
 .kahraman-metin p { font-size: clamp(1.12rem, 1.4vw, 1.3rem); color: #dbe7e8; }

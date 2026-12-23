@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0d3b45" };
 
-/* Açılış yalnızca ana sayfada, oturumda bir kez ve hareket azaltma kapalıysa oynar. Takılırsa 7 sn sonra kalkar. */
-const ACILIS = `try{if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("acilis")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.acilis="1";setTimeout(function(){delete d.dataset.acilis},7000)}}catch(e){}`;
+/* Açılış yalnızca ana sayfada, oturumda bir kez ve hareket azaltma kapalıysa oynar. Takılırsa 8,5 sn sonra kalkar. */
+const ACILIS = `try{if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("acilis")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.acilis="1";setTimeout(function(){delete d.dataset.acilis},8500)}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
