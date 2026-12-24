@@ -3,7 +3,9 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    return [["sur", "ad-waf"], ["gecit", "ad-firewall"], ["omurga", "ad-switch"], ["tarama", "ad-scanner"]].map(([a, b]) => ({ source: `/urunler/${a}`, destination: `/urunler/${b}`, permanent: true }));
+    const urun = [["sur", "ad-waf"], ["gecit", "ad-firewall"], ["omurga", "ad-switch"], ["tarama", "ad-scanner"]].map(([a, b]) => ({ source: `/urunler/${a}`, destination: `/urunler/${b}`, permanent: true }));
+    const cozum = ["belediyeler", "universiteler", "hastaneler", "tasra-teskilatlari", "sirketler"].map((a) => ({ source: `/cozumler/${a}`, destination: "/cozumler", permanent: true }));
+    return [...urun, ...cozum];
   },
   async headers() {
     return [

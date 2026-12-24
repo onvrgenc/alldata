@@ -36,7 +36,7 @@ export default function Ust() {
       ))}
     </div>
   ));
-  const cozumler = COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`} onClick={kapat} {...simdi(`/cozumler/${c.slug}`)}><strong>{c.ad}</strong><span>{c.dert[0][0]}</span></Link>);
+  const cozumler = COZUMLER.map((c) => <Link key={c.slug} href={`/cozumler/${c.slug}`} onClick={kapat} {...simdi(`/cozumler/${c.slug}`)}><strong>{c.ad}</strong><span>{c.kisa}</span></Link>);
 
   return (
     <>
@@ -58,11 +58,11 @@ export default function Ust() {
         </div>
 
         {acik === "urunler" && <div className="mega mega-urunler"><div className="kap"><div className="mega-gruplar">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-alt"><strong>Bütün ürünleri birlikte görün</strong><span>AD, AllData&apos;nın kısaltmasıdır</span></Link></div></div>}
-        {acik === "cozumler" && <div className="mega"><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Kurumunuza göre başlangıç noktası</span></Link></div></div>}
+        {acik === "cozumler" && <div className="mega"><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Hedefinize göre başlangıç noktası</span></Link></div></div>}
         {acik === "mobil" && (
           <nav aria-label="Mobil menü" className="mobil">
             <details open><summary>Ürünler</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Bütün ürünler</Link></div></details>
-            <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün kurumlar</Link></div></details>
+            <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün çözümler</Link></div></details>
             {DUZ.map(([h, a]) => <Link key={h} href={h} onClick={kapat} {...simdi(h)} className="mobil-ana">{a}</Link>)}
             <Link href="/panel" onClick={kapat} className="mobil-ana">Panel tanıtımı</Link>
             <Link className="dugme" href="/iletisim" onClick={kapat}>Görüşme isteyin</Link>

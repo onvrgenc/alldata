@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
 import Ekran from "@/components/Ekranlar";
+import Foto from "@/components/Foto";
 import Ikon from "@/components/Ikon";
 import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
@@ -33,8 +34,19 @@ export default async function CozumSayfasi({ params }: P) {
             <div key={d} className="dert"><h3>{d}</h3><p>{y}</p><Link href={`/urunler/${u}`}><Ikon ad={urunBul(u).ikon} />{urunBul(u).ad}</Link></div>
           ))}
         </div></section>
-        <section className="urun-ekran acik"><div className="kap"><Ekran slug={c.dert[0][2]} /></div></section>
-        <nav className="diger-cozum" aria-label="Diğer kurumlar"><div className="kap">{COZUMLER.filter((x) => x !== c).map((x) => <Link key={x.slug} href={`/cozumler/${x.slug}`}>{x.ad}</Link>)}</div></nav>
+        <section className="urun-ekran acik"><div className="kap"><h2>Panelde nasıl görünür?</h2><Ekran slug={c.dert[0][2]} /></div></section>
+        <section className="cozum-adim"><div className="kap">
+          <h2>Nasıl devreye alınır?</h2>
+          <ol>{c.adim.map(([a, m], i) => <li key={a}><span>{i + 1}</span><h3>{a}</h3><p>{m}</p></li>)}</ol>
+        </div></section>
+        <section className="cozum-urun"><div className="kap">
+          <h2>Birlikte çalışan ürünler</h2>
+          <div className="aile-izgara">{c.dert.map(([, , s]) => urunBul(s)).map((u) => (
+            <Link key={u.slug} href={`/urunler/${u.slug}`}><Foto ad={u.foto} alt="" sizes="(max-width: 860px) 100vw, 300px" /><h3>{u.ad}</h3><p>{u.tur}</p></Link>
+          ))}</div>
+          <p className="prototip">Görseller prototip tasarımıdır.</p>
+        </div></section>
+        <nav className="diger-cozum" aria-label="Diğer çözümler"><div className="kap">{COZUMLER.filter((x) => x !== c).map((x) => <Link key={x.slug} href={`/cozumler/${x.slug}`}>{x.ad}</Link>)}</div></nav>
         <Cagri />
       </main>
       <Alt />
