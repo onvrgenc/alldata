@@ -7,6 +7,7 @@ export const SORULAR: [string, [string, string][]][] = [
     ["Fiyatı ne olacak?", "Fiyatlar henüz belli değil. Erken kullanıcı kurumlarla kapsamı birlikte belirliyoruz."],
   ]],
   ["Kurulum", [
+    ["Nereye kurulabilecek?", "Üç biçim planlıyoruz: kendi sunucunuzda, Türkiye'deki veri merkezinde veya ikisi birlikte. Hepsinde aynı ürünler ve aynı panel olacak."],
     ["İnternete kapalı ağda çalışacak mı?", "Kurum içi kurulum bunun için planlanıyor. Güncellemeler dosya olarak alınıp içeride yüklenebilecek."],
     ["Mevcut cihazlarımızı atmamız gerekir mi?", "Hedefimiz mevcut cihazlarınızın yanında izleyerek başlamak ve geçişi kademeli yapmak."],
   ]],

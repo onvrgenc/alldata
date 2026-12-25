@@ -68,7 +68,7 @@ export default function AnaSayfa() {
         <section className="kurumlar"><div className="kap">
           <div className="bas"><h2>Kurumsal çözümler</h2><p>Tek bir ürünle değil, çözmek istediğiniz konuyla başlayın.</p></div>
           <ul>{COZUMLER.map((c) => <li key={c.slug}><Link href={`/cozumler/${c.slug}`}><h3>{c.ad}</h3><p>{c.giris}</p></Link></li>)}
-            <li className="kurulum-kart"><Link href="/kurulum"><h3>Kendi sunucunuzda da çalışır</h3><p>Kapalı ağlar için kurum içi kurulum planlanıyor.</p></Link></li></ul>
+            <li className="kurulum-kart"><Link href="/sorular"><h3>Kendi sunucunuzda da çalışır</h3><p>Kapalı ağlar için kurum içi kurulum planlanıyor.</p></Link></li></ul>
         </div></section>
 
         <Cagri />

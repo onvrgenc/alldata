@@ -13,7 +13,7 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 
 - `app/page.tsx`: ana sayfa
 - `app/urunler`, `app/cozumler`: içerik `lib/urunler.ts` ve `lib/cozumler.ts` dosyalarından gelir
-- `app/kurulum`, `app/yol-haritasi`, `app/sorular`, `app/iletisim`: menü sayfaları
+- `app/egitim`, `app/hakkimizda`, `app/yol-haritasi`, `app/sorular`, `app/iletisim`: menü sayfaları
 - `app/panel`: örnek veriyle panel tanıtımı
 - `components/Dunya.tsx`, `components/Acilis.tsx`: 3 boyutlu dünya ve açılış
 - `components/KomutaMerkezi.tsx`: ortak panel ekranı
