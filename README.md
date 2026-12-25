@@ -30,3 +30,7 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 - Geliştirilmemiş özellik hazırmış gibi gösterilmez.
 - Resmî kurum arması veya resmî site görünümü taklit edilmez.
 - Şifre ve anahtarlar repoya eklenmez.
+
+## Logo
+
+Logo geometrisi `gorsel-kaynak/logo/marka.py` içindedir. `uygula.py` site dosyalarını, `paket.py` logo paketini ve marka kılavuzunu üretir. Renkler: lacivert `#0b1f4b`, beyaz, siyah.

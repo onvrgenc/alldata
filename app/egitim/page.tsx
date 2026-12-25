@@ -3,6 +3,7 @@ import Link from "next/link";
 import Alt from "@/components/Alt";
 import Ikon from "@/components/Ikon";
 import Katalog from "@/components/Katalog";
+import { Isaret } from "@/components/Logo";
 import Laboratuvar from "@/components/Laboratuvar";
 import Ust from "@/components/Ust";
 import { ALANLAR, onKayit, PROGRAMLAR, saat, SEVIYE } from "@/lib/egitim";
@@ -54,7 +55,7 @@ export default function Akademi() {
 
         <section className="ak-belge"><div className="kap">
           <div className="bas"><h2>Sertifika yolu</h2><p>Sınavı geçen katılımcı AllData sertifikası alacak. Bu, AllData&apos;nın kendi yeterlilik belgesidir. Resmî bir diploma veya meslek belgesi yerine geçmez.</p></div>
-          <ol>{BELGE.map(([a, s, m, t], i) => <li key={a}><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 55H9V38H5V26h4V9h17V5h12v4h17v17h4v12h-4v17H39" />{Array.from({ length: i + 1 }, (_, k) => <rect key={k} x={27 - i * 6 + k * 12} y="27" width="10" height="10" />)}</svg><h3>{a}</h3><p className="ak-sev">{s}</p><p>{m}</p><p className="ak-sinav">{t}</p></li>)}</ol>
+          <ol>{BELGE.map(([a, s, m, t], i) => <li key={a}><span className="rozet" aria-hidden="true"><Isaret /><i>{Array.from({ length: 3 }, (_, k) => <b key={k} data-d={k <= i || undefined} />)}</i></span><h3>{a}</h3><p className="ak-sev">{s}</p><p>{m}</p><p className="ak-sinav">{t}</p></li>)}</ol>
         </div></section>
 
         <section className="secenek ak-bicim"><div className="kap"><h2>Eğitim biçimleri</h2><dl>{BICIM.map(([a, m]) => <div key={a}><dt>{a}</dt><dd>{m}</dd></div>)}</dl></div></section>

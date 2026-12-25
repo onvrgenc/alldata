@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./stil.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://alldata.com.tr"),
   title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },
   description:
     "Web sitesi koruması, güvenlik duvarı ve ağ yönetimini tek platformda birleştirir. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",

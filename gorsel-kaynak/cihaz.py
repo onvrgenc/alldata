@@ -41,15 +41,21 @@ def yazi(s,x,y,z,b,m="yazi",hiza="LEFT",rot=(math.pi/2,0,0),kal=.0015):
     except Exception:FONT=bpy.data.fonts.load("/home/claude/render/plex.ttf")
     c=bpy.data.curves.new("t","FONT");c.body=s;c.font=FONT;c.size=b;c.extrude=kal;c.align_x=hiza;c.align_y="CENTER"
     o=bpy.data.objects.new("t",c);C.collection.objects.link(o);o.location=(x,y,z);o.rotation_euler=rot;c.materials.append(mat_(m));return o
+import json
+MRK=json.load(open("/home/claude/render/marka.json"))
+def marka(tur,x,y,z,h,m="yazi",yatay=False,orta=False,kal=.0015):
+    """tur: ikon ya da yazi. Sol orta noktadan (orta=True ise merkezden) h yüksekliğinde çizer."""
+    c=bpy.data.curves.new("m","CURVE");c.dimensions="2D";c.fill_mode="BOTH";c.extrude=kal;k=h/100
+    en=MRK["iw" if tur=="ikon" else "yw"]*k
+    for q in MRK[tur]:
+        for r in q:
+            sp=c.splines.new("POLY");sp.points.add(len(r)-1);sp.use_cyclic_u=True
+            for p,(a,b) in zip(sp.points,r):p.co=(a*k-(en/2 if orta else 0),h/2-b*k,0,1)
+    o=bpy.data.objects.new("m",c);C.collection.objects.link(o);o.location=(x,y,z)
+    if not yatay:o.rotation_euler=(math.pi/2,0,0)
+    c.materials.append(mat_(m));return o
 def logo(x,y,z,b,yatay=False,kal=.006,renk="yazi"):
-    """40 birimlik logo, b=kenar; yatay=True ise üst yüzeyde"""
-    p=[(16,34),(6,34),(6,24),(3,24),(3,16),(6,16),(6,6),(16,6),(16,3),(24,3),(24,6),(34,6),(34,16),(37,16),(37,24),(34,24),(34,34),(24,34)];k=b/40;O=[]
-    def d(x0,y0,x1,y1,m):
-        cx=((x0+x1)/2-20)*k;cy=(20-(y0+y1)/2)*k;w=(x1-x0)*k;h=(y1-y0)*k
-        e=len(O)*.00022
-        O.append(kutu(x+cx,y+cy,z+e,w,h,kal,m) if yatay else kutu(x+cx,y-e,z+cy,w,kal,h,m))
-    for (a,b1),(c,e) in zip(p,p[1:]):d(min(a,c)-2,min(b1,e)-2,max(a,c)+2,max(b1,e)+2,renk)
-    d(14.5,14.5,25.5,25.5,"kobalt");return O
+    return [marka("ikon",x,y,z+(.004 if yatay else 0),b*.74,renk,yatay,True)]
 KOPYA={}
 def kopya(anahtar,yap,x,y,z):
     """ortak mesh ile hızlı çoğaltma: yap() orijinde nesneler üretir"""
@@ -87,7 +93,7 @@ Y=-.049
 def firewall(ox=0,oy=0,oz=0):
     a=set(bpy.data.objects);W,H=4.4,.44;govde1u(W,H,3.1)
     kutu(-W/2+.045,Y,H/2,.05,.008,H-.05,"kobalt",.003)
-    logo(-1.93,Y-.002,.255,.19);yazi("AllData",-1.80,Y-.002,.258,.150);yazi("AD Firewall",-2.02,Y-.002,.095,.078)
+    logo(-1.93,Y-.002,.255,.19);marka("yazi",-1.80,Y-.002,.258,0.0855);yazi("AD Firewall",-2.02,Y-.002,.095,.078)
     kutu(-.93,Y-.003,.22,.50,.012,.25,"ekran",.012)
     yazi("Durum: normal",-1.15,Y-.0105,.275,.044,"mavi");yazi("Durdurulan tehdit 12.480",-1.15,Y-.0105,.215,.030,"mavi");kutu(-.93,Y-.0105,.155,.42,.002,.008,"mavi")
     izgara(-.62,-.30,.09,.36,Y+.002)
@@ -103,7 +109,7 @@ def firewall(ox=0,oy=0,oz=0):
 def switch(ox=0,oy=0,oz=0):
     a=set(bpy.data.objects);W,H=4.4,.44;govde1u(W,H,2.7)
     kutu(-W/2+.045,Y,H/2,.05,.008,H-.05,"kobalt",.003)
-    logo(-1.98,Y-.002,.27,.155);yazi("AllData",-1.875,Y-.002,.273,.112);yazi("AD Switch",-2.05,Y-.002,.115,.070)
+    logo(-1.98,Y-.002,.27,.155);marka("yazi",-1.885,Y-.002,.272,0.054);yazi("AD Switch",-2.05,Y-.002,.115,.070)
     for i in range(3):kutu(-1.44,Y-.001,.17+i*.05,.018,.006,.018,["yesil","yesil","mavi"][i])
     izgara(-1.36,-1.02,.09,.36,Y+.002)
     for g in range(2):
@@ -125,7 +131,7 @@ def tasi(once,ox,oy,oz):
 def sunucu(ox=0,oy=0,oz=0):
     a=set(bpy.data.objects);W,H=4.4,.88;govde1u(W,H,3.6)
     kutu(-W/2+.045,Y,H/2,.05,.008,H-.05,"kobalt",.003)
-    logo(-1.88,Y-.002,.60,.27);yazi("AllData",-1.70,Y-.002,.605,.20);yazi("AD Center",-2.01,Y-.002,.30,.115)
+    logo(-1.88,Y-.002,.60,.27);marka("yazi",-1.71,Y-.002,.603,0.1);yazi("AD Center",-2.01,Y-.002,.30,.115)
     kutu(-1.02,Y-.003,.44,.02,.006,.7,"gri")
     def disk():
         O=[kutu(0,0,0,.66,.05,.185,"govde",.012),kutu(-.27,-.028,0,.07,.012,.15,"plastik",.01),kutu(-.27,-.036,0,.022,.004,.09,"kobalt")]
@@ -159,7 +165,7 @@ def sube(ox=0,oy=0,oz=0):
     a=set(bpy.data.objects);W,H,DP=2.5,.40,1.7
     kutu(0,DP/2,H/2+.03,W,DP,H,"govde",.05,5);kutu(0,-.004,H/2+.03,W-.12,.05,H-.09,"on",.02)
     yy=-.031
-    logo(-1.05,yy,.29,.135);yazi("AllData",-.955,yy,.292,.102);yazi("AD SD-WAN",-1.115,yy,.165,.062)
+    logo(-1.05,yy,.29,.135);marka("yazi",-.955,yy,.292,0.0581);yazi("AD SD-WAN",-1.115,yy,.165,.062)
     for i in range(4):kutu(-.42+i*.06,yy-.001,.165,.022,.006,.022,["yesil","yesil","mavi","yesil"][i])
     for i in range(6):kopya("rs",lambda:rj45(False),-.02+i*.175+(.07 if i>1 else 0),yy-.0205,.225)
     yazi("WAN",-.085,yy-.001,.125,.036);yazi("LAN",.335,yy-.001,.125,.036)
