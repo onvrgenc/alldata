@@ -3,7 +3,7 @@ export const ALANLAR: { kod: Alan; ad: string; kim: string; ikon: string }[] = [
   { kod: "ag", ad: "Ağ güvenliği", kim: "Ağ ve sistem yöneticileri", ikon: "firewall" },
   { kod: "web", ad: "Web ve uygulama güvenliği", kim: "Web yöneticileri ve yazılımcılar", ikon: "waf" },
   { kod: "soc", ad: "Güvenlik operasyonu", kim: "İzleme ve müdahale ekipleri", ikon: "siem" },
-  { kod: "red", ad: "Red Team", kim: "Sızma testi uzmanı olmak isteyenler", ikon: "hedef" },
+  { kod: "red", ad: "Sızma testi ve Red Team", kim: "Sızma testi uzmanı olmak isteyenler", ikon: "hedef" },
   { kod: "kurum", ad: "Kurum ve yönetim", kim: "Yöneticiler ve bütün personel", ikon: "kullanici" },
 ];
 export const SEVIYE = ["Temel", "Uygulama", "Uzmanlık"];

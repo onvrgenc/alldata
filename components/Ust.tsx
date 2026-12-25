@@ -65,13 +65,13 @@ export default function Ust() {
 
         {acik === "urunler" && <div className="mega mega-urunler"><div className="kap"><div className="mega-gruplar">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-alt"><strong>Bütün ürünleri birlikte görün</strong><span>AD, AllData&apos;nın kısaltmasıdır</span></Link></div></div>}
         {acik === "cozumler" && <div className="mega"><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Hedefinize göre başlangıç noktası</span></Link></div></div>}
-        {acik === "hizmetler" && <div className="mega"><div className="kap"><div className="mega-duz">{hizmetler}</div><Link href="/hizmetler" onClick={kapat} className="mega-hepsi mega-red"><strong>Red Team</strong><span>Saldırıyı ve savunmayı aynı haritada görün</span></Link></div></div>}
+        {acik === "hizmetler" && <div className="mega"><div className="kap"><div className="mega-duz">{hizmetler}</div><Link href="/hizmetler" onClick={kapat} className="mega-hepsi"><strong>Güvenlik değerlendirme hizmetleri</strong><span>Kapsam, süreç ve örnek rapor</span></Link></div></div>}
         {acik === "hakkimizda" && <div className="mega"><div className="kap"><div className="mega-duz">{hakkimizda}<Link href="/sorular" onClick={kapat} {...simdi("/sorular")}><strong>Sık sorulanlar</strong><span>Kısa yanıtlar</span></Link></div><Link href="/iletisim" onClick={kapat} className="mega-hepsi"><strong>İletişim</strong><span>info@alldata.com.tr</span></Link></div></div>}
         {acik === "mobil" && (
           <nav aria-label="Mobil menü" className="mobil">
             <details open><summary>Ürünler</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Bütün ürünler</Link></div></details>
             <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün çözümler</Link></div></details>
-            <details><summary>Hizmetler</summary><div className="mobil-duz"><Link href="/hizmetler" onClick={kapat} className="hepsi">Red Team genel bakış</Link>{hizmetler}</div></details>
+            <details><summary>Hizmetler</summary><div className="mobil-duz"><Link href="/hizmetler" onClick={kapat} className="hepsi">Genel bakış</Link>{hizmetler}</div></details>
             {DUZ.map(([h, a]) => <Link key={h} href={h} onClick={kapat} {...simdi(h)} className="mobil-ana">{a}</Link>)}
             <details><summary>Hakkımızda</summary><div className="mobil-duz">{hakkimizda}</div></details>
             <Link href="/sorular" onClick={kapat} {...simdi("/sorular")} className="mobil-ana">Sorular</Link>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
+import HizmetMenu, { Tablo } from "@/components/HizmetMenu";
 import Ust from "@/components/Ust";
-import { gorusme, HIZMETLER } from "@/lib/hizmetler";
+import { gorusme, HIZMETLER, RAPOR } from "@/lib/hizmetler";
 
 type P = { params: Promise<{ ad: string }> };
 export const dynamicParams = false;
@@ -11,40 +12,35 @@ export const generateStaticParams = () => HIZMETLER.map((h) => ({ ad: h.slug }))
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { ad } = await params;
   const h = HIZMETLER.find((x) => x.slug === ad);
-  return { title: h?.ad, description: h?.giris };
+  return { title: h?.ad, description: h?.tanim };
 }
 
 export default async function HizmetSayfasi({ params }: P) {
   const { ad } = await params;
   const h = HIZMETLER.find((x) => x.slug === ad);
   if (!h) notFound();
+  const [tb, ta, tk, ts] = h.tablo;
   return (
     <>
       <Ust />
-      <main id="icerik" className="rt">
-        <section className="sayfa-basi program"><div className="kap">
-          <p className="pr-yol"><Link href="/hizmetler">Red Team</Link><span>{h.ad}</span></p>
-          <h1>{h.baslik}</h1><p>{h.giris}</p>
-        </div></section>
-        <section className="pr-govde"><div className="kap">
-          <div>
-            <h2>Neler denenir?</h2>
-            <dl className="hz-kapsam">{h.kapsam.map(([a, m]) => <div key={a}><dt>{a}</dt><dd>{m}</dd></div>)}</dl>
-            <h2>Nasıl ilerler?</h2>
-            <ol className="pr-modul">{h.adim.map(([a, m]) => <li key={a}><div><h3>{a}</h3><p>{m}</p></div></li>)}</ol>
-            <div className="pr-lab"><h2>Sınırımız</h2><p>{h.sinir}</p></div>
-          </div>
-          <aside>
-            <dl>
-              <div><dt>Kimler için</dt><dd>{h.kime}</dd></div>
-              <div><dt>Başlamadan önce</dt><dd>{h.oncesi}</dd></div>
-              <div><dt>Teslim edilenler</dt><dd><ul className="pr-kazanim">{h.teslim.map((t) => <li key={t}>{t}</li>)}</ul></dd></div>
-            </dl>
-            <a className="dugme" href={gorusme(h.ad)}>Ön görüşme isteyin</a>
-            <p>Hizmet hazırlanıyor. Yazılı izin olmadan hiçbir test başlamaz.</p>
-          </aside>
-        </div></section>
-        <nav className="diger-cozum" aria-label="Diğer Red Team hizmetleri"><div className="kap">{HIZMETLER.filter((x) => x !== h).map((x) => <Link key={x.slug} href={`/hizmetler/${x.slug}`}>{x.ad}</Link>)}</div></nav>
+      <main id="icerik" className="hz">
+        <section className="hz-bas dar"><div className="kap"><div>
+          <p className="hz-iz"><Link href="/hizmetler">Güvenlik değerlendirme hizmetleri</Link><span>{h.ad}</span></p>
+          <h1>{h.ad}</h1><p>{h.tanim}</p>
+        </div></div></section>
+        <div className="kap hz-ic">
+          <HizmetMenu secili={h.slug} />
+          <article>
+            <section><h2>Hizmetin amacı</h2>{h.amac.map((a) => <p key={a}>{a}</p>)}</section>
+            <section><h2>Kapsam</h2><Tablo ad="Kapsam" bas={["Alan", "İncelenen başlıklar"]} satir={h.kapsam} /></section>
+            <section><h2>{tb}</h2><p>{ta}</p><Tablo ad={tb} bas={tk} satir={ts} /></section>
+            <section><h2>Uygulama aşamaları</h2><Tablo ad="Uygulama aşamaları" bas={["Aşama", "Yapılan çalışma", "Çıktı"]} satir={h.asama.map(([a, b, c], i) => [`${i + 1}. ${a}`, b, c])} /></section>
+            <section><h2>Teslim edilen belgeler</h2><Tablo ad="Teslim edilen belgeler" bas={["Belge", "İçerik"]} satir={h.teslim} />{h.slug === "sizma-testi" && <p className="hz-belge"><a href={RAPOR}>Örnek sızma testi raporu (PDF, 6 sayfa)</a></p>}</section>
+            <section className="hz-ikili"><div><h2>Kurumdan beklenenler</h2><ul>{h.onkosul.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h2>Kapsam dışı</h2><ul>{h.disi.map((x) => <li key={x}>{x}</li>)}</ul></div></section>
+            <section><h2>Esas alınan kaynaklar</h2><p>{h.referans.join(", ")}</p></section>
+            <section className="hz-talep"><div><h2>Kapsam görüşmesi</h2><p>Hizmet ön görüşme aşamasındadır. Saha çalışmaları, ekip ve yeterlilik süreçlerinin tamamlanmasının ardından başlayacaktır.</p></div><a className="dugme" href={gorusme(h.ad)}>Görüşme talep edin</a></section>
+          </article>
+        </div>
       </main>
       <Alt />
     </>

@@ -65,7 +65,7 @@ export default function AnaSayfa() {
           <OlayIzi />
         </div></section>
 
-        <section className="ana-red"><div className="kap"><div><h2>Korumayı kuran ekip, onu sınamayı da bilmeli</h2><p>Red Team tarafımız kurumunuza izinli olarak saldırır, savunmanın nerede açık verdiğini gösterir.</p></div><Link className="dugme" href="/hizmetler">Red Team hizmetlerini görün</Link></div></section>
+        <section className="ana-red"><div className="kap"><div><h2>Güvenlik değerlendirme hizmetleri</h2><p>Sızma testi, Red Team tatbikatı ve doğrulama testleriyle kurumunuzun mevcut güvenlik düzeyi yetkilendirilmiş çalışmalarla değerlendirilir ve raporlanır.</p></div><Link className="dugme" href="/hizmetler">Hizmetleri inceleyin</Link></div></section>
 
         <section className="kurumlar"><div className="kap">
           <div className="bas"><h2>Kurumsal çözümler</h2><p>Tek bir ürünle değil, çözmek istediğiniz konuyla başlayın.</p></div>
