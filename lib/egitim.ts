@@ -1,8 +1,9 @@
-export type Alan = "ag" | "web" | "soc" | "kurum";
+export type Alan = "ag" | "web" | "soc" | "red" | "kurum";
 export const ALANLAR: { kod: Alan; ad: string; kim: string; ikon: string }[] = [
   { kod: "ag", ad: "Ağ güvenliği", kim: "Ağ ve sistem yöneticileri", ikon: "firewall" },
   { kod: "web", ad: "Web ve uygulama güvenliği", kim: "Web yöneticileri ve yazılımcılar", ikon: "waf" },
   { kod: "soc", ad: "Güvenlik operasyonu", kim: "İzleme ve müdahale ekipleri", ikon: "siem" },
+  { kod: "red", ad: "Red Team", kim: "Sızma testi uzmanı olmak isteyenler", ikon: "hedef" },
   { kod: "kurum", ad: "Kurum ve yönetim", kim: "Yöneticiler ve bütün personel", ikon: "kullanici" },
 ];
 export const SEVIYE = ["Temel", "Uygulama", "Uzmanlık"];
@@ -55,6 +56,21 @@ export const PROGRAMLAR: Program[] = [
     kazanim: ["Sınanabilir av varsayımı kurmak", "Olağan davranıştan sapmayı bulmak", "Bulguyu tespit kuralına çevirmek"],
     modul: [["Av yöntemi", 3, "Varsayım, veri ihtiyacı, belgeleme"], ["Veri çözümleme", 6, "Sorgu yazma, sıklık ve sapma analizi"], ["Saldırgan teknikleri", 6, "Kalıcılık, yanal hareket, veri sızdırma"], ["Tespit geliştirme", 5, "Kural yazma, sınama ve bakım"], ["Bitirme çalışması", 4, "Kendi av raporunuz"]],
     lab: "Uyarı üretmemiş bir sızıntının izini kayıtlardan sürersiniz." },
+  { kod: "RT-101", slug: "sizma-testine-giris", ad: "Sızma Testine Giriş", alan: "red", seviye: 0, on: "AG-101 ve WG-101 veya eşdeğer bilgi", urun: ["ad-scanner"],
+    ozet: "Etik ve hukuki çerçeveden başlayarak bir sızma testinin nasıl planlanıp raporlandığını öğretir.",
+    kazanim: ["İzin ve kapsam belgesi hazırlamak", "Keşif sonuçlarını önceliklendirmek", "Anlaşılır bir bulgu yazmak"],
+    modul: [["Hukuk ve etik", 3, "Yazılı izin, kapsam, TCK'nın bilişim suçları maddeleri"], ["Yöntem", 3, "PTES, OWASP test rehberi, TS 13638'e genel bakış"], ["Keşif", 4, "Açık kaynak bilgi, servis ve sürüm belirleme"], ["Zafiyet doğrulama", 4, "Yanlış bulguyu ayıklamak, güvenli kanıt"], ["Rapor", 2, "Önem derecesi, etki ve çözüm yazımı"]],
+    lab: "Size ait kapalı bir eğitim ağında kapsamı belirler, bulur ve raporlarsınız." },
+  { kod: "RT-201", slug: "web-ve-ag-sizma-testi", ad: "Web ve Ağ Sızma Testi", alan: "red", seviye: 1, on: "RT-101", urun: ["ad-waf", "ad-firewall"],
+    ozet: "Web uygulaması ve kurum ağı üzerinde baştan sona izinli test yürütmeyi uygulamalı öğretir.",
+    kazanim: ["Web ve API testini eksiksiz yürütmek", "İç ağda yetki sınırlarını sınamak", "Bulguyu kapatma önerisiyle sunmak"],
+    modul: [["Web uygulaması", 7, "Yetki, oturum, enjeksiyon ve iş mantığı"], ["API", 4, "Nesne yetkisi, hız sınırı, veri sızıntısı"], ["Ağ ve sistem", 6, "Zayıf ayarlar, yetki yükseltme, bölümleme testi"], ["Kablosuz ağ", 2, "Ayrım ve yapılandırma denetimi"], ["Bitirme çalışması", 5, "Test, rapor ve sunum"]],
+    lab: "Kapalı bir kurum ağında test yürütür, raporunuzu savunursunuz." },
+  { kod: "RT-301", slug: "red-team-operasyonu", ad: "Red Team Operasyonu", alan: "red", seviye: 2, on: "RT-201 ve saha deneyimi", urun: ["ad-siem", "ad-nac"],
+    ozet: "Hedef odaklı tatbikat planlamayı ve sonucu savunma ekibinin gelişimine çevirmeyi ele alır.",
+    kazanim: ["Tehdit temelli senaryo kurmak", "Tatbikatı risk almadan yönetmek", "Purple Team çalışması yürütmek"],
+    modul: [["Senaryo tasarımı", 4, "Tehdit bilgisi, hedef ve başarı ölçütü"], ["Operasyon yönetimi", 5, "Angajman kuralları, iletişim, acil durdurma"], ["ATT&CK ile çalışma", 5, "Teknik seçimi ve görünürlük ölçümü"], ["Purple Team", 4, "Savunma ekibiyle ortak iyileştirme"], ["Bitirme çalışması", 4, "Planlı tatbikat ve değerlendirme"]],
+    lab: "Karşınızda bir savunma ekibi varken, izlenen kapalı bir ağda tatbikat yürütürsünüz." },
   { kod: "KY-101", slug: "guvenlik-farkindaligi", ad: "Personel Güvenlik Farkındalığı", alan: "kurum", seviye: 0, on: "Ön koşul yok", urun: [],
     ozet: "Bütün personel için hazırlanan, günlük iş üzerinden giden kısa program.",
     kazanim: ["Sahte e-posta ve aramaları tanımak", "Parola ve hesapları doğru yönetmek", "Şüpheli durumu doğru kanaldan bildirmek"],

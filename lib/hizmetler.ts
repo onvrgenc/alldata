@@ -1,0 +1,31 @@
+/* Red Team hizmetleri. */
+export type Hizmet = { slug: string; ad: string; kisa: string; baslik: string; giris: string; kapsam: [string, string][]; adim: [string, string][]; teslim: string[]; kime: string; oncesi: string; sinir: string };
+
+export const HIZMETLER: Hizmet[] = [
+  { slug: "sizma-testi", ad: "Sızma testi", kisa: "Sistemlerinizdeki açıkları deneyerek kanıtlar", baslik: "Açık var mı diye sormayın, deneyelim",
+    giris: "Belirlenen sistemler saldırgan gözüyle incelenir. Bulunan açık yalnızca listelenmez, gerçekten kullanılabildiği güvenli biçimde gösterilir.",
+    kapsam: [["Web ve API", "Yetki hataları, enjeksiyon, oturum ve iş mantığı açıkları"], ["Dış ağ", "İnternete açık sunucular, VPN ve e-posta servisleri"], ["İç ağ", "Ağın içindeki birinin nereye kadar ilerleyebildiği"], ["Kablosuz ağ", "Personel ve misafir ağının ayrımı, zayıf ayarlar"], ["Mobil uygulama", "Uygulamanın sakladığı veri ve sunucuyla konuşması"]],
+    adim: [["Kapsam", "Adresler, saatler ve dokunulmayacak sistemler yazılır."], ["Keşif ve deneme", "Açıklar otomatik araçlarla ve elle aranır."], ["Kanıt", "Açığın etkisi, veriye zarar vermeden gösterilir."], ["Rapor", "Önem sırası, kanıt ve kapatma adımları teslim edilir."]],
+    teslim: ["Yöneticiler için iki sayfalık özet", "Teknik ekip için kanıtlı bulgu raporu", "Kapatma adımları ve öncelik sırası", "Ekibinizle sonuç toplantısı"], kime: "İnternete açık sistemi olan her kurum", oncesi: "Sistem listesi ve yazılı izin", sinir: "Hizmeti durduracak denemeler ancak ayrıca yazılı onay verilirse yapılır." },
+  { slug: "red-team-tatbikati", ad: "Red Team tatbikatı", kisa: "Gerçek bir saldırganı baştan sona canlandırır", baslik: "Ekibiniz gerçek bir saldırıyı fark eder mi?",
+    giris: "Tek tek açık aramak yerine bir hedefe ulaşmaya çalışırız. Amaç yalnızca girmek değil, kurumun saldırıyı ne zaman gördüğünü ölçmektir.",
+    kapsam: [["Hedef odaklı", "Örneğin belirli bir kayda ulaşmak veya yönetici yetkisi almak"], ["Çok yollu", "Teknik açık, insan ve süreç birlikte denenir"], ["Habersiz", "Yalnızca birkaç yetkili tatbikattan haberdar olur"], ["Ölçülebilir", "Fark etme ve müdahale süreleri kaydedilir"]],
+    adim: [["Senaryo", "Kurumunuzu hedef alabilecek saldırgan tipi seçilir."], ["Sızma ve ilerleme", "Hedefe giden yol adım adım denenir."], ["Görünürlük", "Her adımın fark edilip edilmediği işaretlenir."], ["Değerlendirme", "Zaman çizelgesi ekiplerle birlikte incelenir."]],
+    teslim: ["Saldırının dakika dakika zaman çizelgesi", "MITRE ATT&CK tekniklerine göre görünürlük tablosu", "Fark edilmeyen adımlar için tespit önerileri", "Yönetim sunumu"], kime: "Güvenlik ekibi ve izleme sistemi olan kurumlar", oncesi: "Üst yönetim onayı ve acil durdurma hattı", sinir: "Yetkililer tek bir telefonla tatbikatı her an durdurabilir." },
+  { slug: "sosyal-muhendislik", ad: "Sosyal mühendislik testi", kisa: "Sahte e-posta ve aramalara hazırlığı ölçer", baslik: "En iyi duvarın arkasında da insan var",
+    giris: "Saldırıların önemli bir bölümü teknik açıktan değil, aceleyle basılmış bir bağlantıdan başlar. Kurumun bu ana ne kadar hazır olduğunu ölçeriz.",
+    kapsam: [["Sahte e-posta", "Kuruma uygun, zararsız içerikli deneme e-postaları"], ["Telefon", "Bilgi almaya yönelik senaryolu aramalar"], ["Bildirim süreci", "Şüpheli durumun kime, ne kadar sürede iletildiği"]],
+    adim: [["Senaryo onayı", "Metinler ve hedef birimler sizinle belirlenir."], ["Deneme", "Kısa bir döneme yayılmış gönderim ve aramalar yapılır."], ["Bilgilendirme", "Deneme sonunda personele ne olduğu anlatılır."], ["Eğitim", "Sonuca göre farkındalık programı önerilir."]],
+    teslim: ["Birim bazında toplu sonuçlar", "Bildirim süresi ölçümü", "Personel için kısa eğitim içeriği", "Süreç iyileştirme önerileri"], kime: "Bütün kurumlar", oncesi: "İnsan kaynakları ve hukuk birimi onayı", sinir: "Kişi adıyla sonuç paylaşılmaz, girilen parolalar kaydedilmez." },
+  { slug: "purple-team", ad: "Purple Team çalışması", kisa: "Saldıran ve savunan ekip aynı masada çalışır", baslik: "Saldırı ve savunma aynı masada",
+    giris: "Saldırı teknikleri tek tek, açık açık uygulanır. Savunma ekibi her birini görüp göremediğine bakar, göremediği için hemen kural yazar.",
+    kapsam: [["Teknik teknik ilerleme", "Kurumunuz için önemli saldırı teknikleri seçilir"], ["Anında iyileştirme", "Eksik kayıt ve uyarılar çalışma sırasında tamamlanır"], ["Bilgi aktarımı", "Ekibiniz saldırganın nasıl düşündüğünü yerinde görür"]],
+    adim: [["Seçim", "Denenecek teknikler birlikte belirlenir."], ["Uygulama", "Teknik denenir, kayıtlara birlikte bakılır."], ["Kural", "Görünmeyen adım için tespit yazılır."], ["Tekrar", "Aynı teknik yeniden denenir."]],
+    teslim: ["Önce ve sonra görünürlük tablosu", "Çalışmada yazılan tespit kuralları", "Eksik kayıt kaynakları listesi", "Tekrarlanabilir deneme planı"], kime: "Güvenlik operasyonu kuran veya geliştiren ekipler", oncesi: "İzleme sistemine erişim ve ekipten katılımcı", sinir: "Bütün denemeler ekibinizin gözü önünde yapılır." },
+  { slug: "dogrulama-testi", ad: "Doğrulama testi", kisa: "Kapatılan açığı yeniden dener", baslik: "Kapandığını varsaymayın, görün",
+    giris: "Bir açık, düzeltme yapıldığında değil, aynı yöntem artık işe yaramadığında kapanır. Rapordaki bulguları tek tek yeniden deneriz.",
+    kapsam: [["Bulgu tekrarı", "Önceki raporda yer alan her açık aynı yöntemle denenir"], ["Yan yollar", "Düzeltmenin başka bir yolla aşılıp aşılmadığına bakılır"], ["Yan etki", "Değişikliğin yeni bir açık doğurup doğurmadığı incelenir"]],
+    adim: [["Düzeltme listesi", "Hangi bulguda ne yapıldığı paylaşılır."], ["Yeniden deneme", "Bulgular sırayla sınanır."], ["Sonuç", "Kapandı, kısmen kapandı veya sürüyor diye işaretlenir."]],
+    teslim: ["Güncellenmiş bulgu durumu", "Kapanmayan maddeler için ek öneri", "Denetimde sunulabilecek sonuç yazısı"], kime: "Daha önce test yaptırmış kurumlar", oncesi: "Önceki rapor ve yapılan değişiklikler", sinir: "Yalnızca önceki raporun kapsamı denenir." },
+];
+export const gorusme = (ad?: string) => `mailto:info@alldata.com.tr?subject=${encodeURIComponent(`Red Team ön görüşme${ad ? `: ${ad}` : ""}`)}&body=${encodeURIComponent("Ad soyad:\nKurum:\nGörev:\nİlgilendiğim konu:\n\nNot: Bu e-postaya IP adresi, parola veya ağ şeması eklemeyin.\n")}`;

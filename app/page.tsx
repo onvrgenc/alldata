@@ -65,6 +65,8 @@ export default function AnaSayfa() {
           <OlayIzi />
         </div></section>
 
+        <section className="ana-red"><div className="kap"><div><h2>Korumayı kuran ekip, onu sınamayı da bilmeli</h2><p>Red Team tarafımız kurumunuza izinli olarak saldırır, savunmanın nerede açık verdiğini gösterir.</p></div><Link className="dugme" href="/hizmetler">Red Team hizmetlerini görün</Link></div></section>
+
         <section className="kurumlar"><div className="kap">
           <div className="bas"><h2>Kurumsal çözümler</h2><p>Tek bir ürünle değil, çözmek istediğiniz konuyla başlayın.</p></div>
           <ul>{COZUMLER.map((c) => <li key={c.slug}><Link href={`/cozumler/${c.slug}`}><h3>{c.ad}</h3><p>{c.giris}</p></Link></li>)}
