@@ -7,9 +7,10 @@ import { useGorunce } from "./Gorunce";
 import Ikon from "./Ikon";
 
 /* izometrik izdüşüm */
-const C = Math.cos(Math.PI / 6), B = 150;
-const iz = (x: number, y: number, z = 0) => `${((x - y) * C).toFixed(1)},${((x + y) * 0.5 - z).toFixed(1)}`;
-const kare = (x0: number, y0: number, x1: number, y1: number, z = 0) => [iz(x0, y0, z), iz(x1, y0, z), iz(x1, y1, z), iz(x0, y1, z)].join(" ");
+export const C = Math.cos(Math.PI / 6);
+const B = 150;
+export const iz = (x: number, y: number, z = 0) => `${((x - y) * C).toFixed(1)},${((x + y) * 0.5 - z).toFixed(1)}`;
+export const kare = (x0: number, y0: number, x1: number, y1: number, z = 0) => [iz(x0, y0, z), iz(x1, y0, z), iz(x1, y1, z), iz(x0, y1, z)].join(" ");
 
 function Levha({ sec, children }: { sec: boolean; children: React.ReactNode }) {
   const k = 15;
@@ -22,7 +23,7 @@ function Levha({ sec, children }: { sec: boolean; children: React.ReactNode }) {
     </g>
   );
 }
-const Kutu = ({ x, y, w, d, h, c = "" }: { x: number; y: number; w: number; d: number; h: number; c?: string }) => (
+export const Kutu = ({ x, y, w, d, h, c = "" }: { x: number; y: number; w: number; d: number; h: number; c?: string }) => (
   <g className={`kutu ${c}`}>
     <polygon className="k1" points={[iz(x, y + d, h), iz(x + w, y + d, h), iz(x + w, y + d), iz(x, y + d)].join(" ")} />
     <polygon className="k2" points={[iz(x + w, y, h), iz(x + w, y + d, h), iz(x + w, y + d), iz(x + w, y)].join(" ")} />

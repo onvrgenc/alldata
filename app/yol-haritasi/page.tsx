@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Alt from "@/components/Alt";
 import { Cagri, SayfaBasi } from "@/components/Parca";
 import Ust from "@/components/Ust";
-import { FAZ, URUNLER } from "@/lib/urunler";
+import Yolculuk from "@/components/Yolculuk";
 
-export const metadata: Metadata = { title: "Yol haritası" };
+export const metadata: Metadata = { title: "Yol haritası", description: "AllData'nın taslaktan tam sisteme beş aşamalı geliştirme planı." };
 
-const BASLIK = ["", "Zafiyet taraması", "Web güvenliği ve merkezi yönetim", "Ağ güvenliği", "Ağ altyapısı"];
+const SUREC = [
+  ["Geliştirme", "Ürünün ilk çalışan sürümü hazırlanır."],
+  ["Güvenlik testi", "Ürün önce kendisi sınanır, bulunan açıklar kapatılır."],
+  ["Pilot kurum", "Gerçek bir ağda, engellemeden izleyerek denenir."],
+  ["Yayın", "Sürüm notları ve kurulum belgesiyle kullanıma açılır."],
+];
 
 export default function YolHaritasi() {
   return (
     <>
       <Ust />
       <main id="icerik">
-        <SayfaBasi baslik="Neredeyiz, sırada ne var?" metin="AllData geliştirme aşamasında. Ürünler aşağıdaki sırayla tamamlanacak." />
-        <section className="durak"><div className="kap">
-          <ol>
-            <li className="simdi"><span>Şimdi</span><div><h2>Tasarım</h2><p>Site ve panel ekranları hazırlanıyor.</p></div></li>
-            {[1, 2, 3, 4].map((f) => <li key={f}><span>{FAZ[f]}</span><div><h2>{BASLIK[f]}</h2><p className="faz-urun">{URUNLER.filter((u) => u.faz === f).map((u) => <Link key={u.slug} href={`/urunler/${u.slug}`}>{u.ad}</Link>)}</p></div></li>)}
-          </ol>
+        <SayfaBasi baslik="Taslaktan çalışan sisteme" metin="AllData geliştirme aşamasında. Kaydırdıkça kurum ağının parça parça nasıl tamamlanacağını görün." />
+        <Yolculuk />
+        <section className="surec"><div className="kap">
+          <div className="bas"><h2>Her ürün aynı yoldan geçer</h2><p>Bir ürün bu dört adımı tamamlamadan hazır sayılmaz. Tarihler henüz belli değil, kesinleşince burada yayımlanacak.</p></div>
+          <ol>{SUREC.map(([a, m], i) => <li key={a}><i style={{ animationDelay: `${i * 1.5}s` }} /><h3>{a}</h3><p>{m}</p></li>)}</ol>
         </div></section>
         <Cagri />
       </main>
