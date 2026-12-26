@@ -3,7 +3,7 @@ import Alt from "@/components/Alt";
 import GorusmeFormu from "@/components/GorusmeFormu";
 import Ust from "@/components/Ust";
 
-export const metadata: Metadata = { title: "Görüşme isteyin" };
+export const metadata: Metadata = { title: "Görüşme isteyin", description: "Kurumunuzun güvenlik ve ağ yönetimi ihtiyacını iletin, AllData ekibiyle görüşme isteyin." };
 
 export default function Iletisim() {
   return (

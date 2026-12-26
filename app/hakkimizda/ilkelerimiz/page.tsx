@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AltMenu from "@/components/AltMenu";
 import { Cagri, SayfaBasi } from "@/components/Parca";
 
-export const metadata: Metadata = { title: "İlkelerimiz" };
+export const metadata: Metadata = { title: "İlkelerimiz", description: "AllData'nın ürün geliştirirken ve güvenlik hizmeti verirken bağlı kaldığı ilkeler." };
 const ILKE = [
   ["Hazır olmayanı hazır göstermeyiz", "Prototip görsele prototip, örnek veriye örnek veri yazarız. Almadığımız belgeyi sitemize koymayız."],
   ["Kurumun verisi kurumundur", "Kayıtların nerede duracağına kurum karar verir. Kapalı ağlar için kurum içi çalışmayı baştan planlıyoruz."],

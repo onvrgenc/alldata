@@ -6,6 +6,7 @@ import "./stil.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alldata.com.tr"),
+  alternates: { canonical: "./" },
   title: { default: "AllData: Kurumlar için siber güvenlik platformu", template: "%s | AllData" },
   description:
     "Web sitesi koruması, güvenlik duvarı ve ağ yönetimini tek platformda birleştirir. Kamu kurumları ve şirketler için Türkiye'de geliştiriliyor.",

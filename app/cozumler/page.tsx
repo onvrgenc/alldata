@@ -6,7 +6,7 @@ import Ust from "@/components/Ust";
 import { COZUMLER } from "@/lib/cozumler";
 import { urunBul } from "@/lib/urunler";
 
-export const metadata: Metadata = { title: "Çözümler" };
+export const metadata: Metadata = { title: "Çözümler", description: "AllData ürünlerinin kurumsal ihtiyaçlara göre bir araya geldiği çözümler: hangi sorunu, hangi ürünlerle ele aldığımız." };
 
 export default function Cozumler() {
   return (

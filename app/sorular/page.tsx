@@ -5,7 +5,7 @@ import Sorular from "@/components/Sorular";
 import Ust from "@/components/Ust";
 import { SORULAR } from "@/lib/sorular";
 
-export const metadata: Metadata = { title: "Sorular" };
+export const metadata: Metadata = { title: "Sorular", description: "AllData platformu, ürünlerin durumu, kurulum seçenekleri ve kayıtların nerede tutulacağı hakkında sık sorulanlar." };
 
 export default function SorularSayfasi() {
   return (

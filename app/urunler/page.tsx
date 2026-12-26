@@ -7,7 +7,7 @@ import { Cagri } from "@/components/Parca";
 import Ust from "@/components/Ust";
 import { GRUPLAR, URUNLER } from "@/lib/urunler";
 
-export const metadata: Metadata = { title: "Ürünler" };
+export const metadata: Metadata = { title: "Ürünler", description: "AD ürün ailesi: web güvenliği, ağ güvenliği, ağ altyapısı ve yönetim alanlarında tek merkezden yönetilen 12 ürün." };
 
 export default function Urunler() {
   return (

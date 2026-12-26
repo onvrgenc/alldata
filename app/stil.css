@@ -409,3 +409,6 @@ button { font: inherit; color: inherit; }
 
 .rozet { display: inline-grid; justify-items: center; gap: 13px; width: 116px; padding: 20px 0 15px; background: #0b1f4b; color: #fff; border-radius: 10px; } .isaret { width: 62px; } .rozet i { display: flex; gap: 6px; } .rozet b { width: 18px; height: 5px; background: rgb(255 255 255 / .25); } .rozet [data-d] { background: #6f9bff; }
 .alt .logo { height: 32px; } @media (max-width: 860px) { .logo { height: 25px; } .acilis .logo { height: 38px; } }
+
+/* Sayfa bulunamadı */
+.yok-dugme { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }

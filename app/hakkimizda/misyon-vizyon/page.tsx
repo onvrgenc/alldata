@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AltMenu from "@/components/AltMenu";
 import { Cagri, SayfaBasi } from "@/components/Parca";
 
-export const metadata: Metadata = { title: "Misyon ve vizyon" };
+export const metadata: Metadata = { title: "Misyon ve vizyon", description: "AllData'nın misyonu ve vizyonu: kurumların siber güvenliğini tek ve yerli bir platformda yönetilebilir kılmak." };
 const HEDEF = [
   ["Sade", "Tek kişilik bir bilgi işlem ekibi bile sistemi kurup yönetebilmeli."],
   ["Türkçe", "Uyarı, belge ve destek kurumun kendi dilinde olmalı."],
