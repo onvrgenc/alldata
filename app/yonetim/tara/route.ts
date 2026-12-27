@@ -1,0 +1,28 @@
+import { girisli } from "@/lib/oturum";
+import { tara } from "@/lib/tarama/tara";
+import type { Olay } from "@/lib/tarama/tur";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+let suren = 0;
+
+/* Tarama olaylarını oluştukça satır satır JSON olarak gönderir. */
+export async function POST(istek: Request) {
+  const kaynak = istek.headers.get("origin"), konak = istek.headers.get("x-forwarded-host") ?? istek.headers.get("host");
+  if (!kaynak || !konak || !URL.canParse(kaynak) || new URL(kaynak).host !== konak) return Response.json({ hata: "Geçersiz istek" }, { status: 403 });
+  if (!(await girisli())) return Response.json({ hata: "Oturum kapalı" }, { status: 401 });
+  if (suren >= 3) return Response.json({ hata: "Başka bir tarama sürüyor. Biraz sonra yeniden deneyin." }, { status: 429 });
+  const g = (await istek.json().catch(() => null)) as { alan?: unknown } | null, alan = typeof g?.alan === "string" ? g.alan.slice(0, 300) : "";
+  const kod = new TextEncoder(); let kapali = false;
+  suren++;
+  const akis = new ReadableStream({
+    async start(c) {
+      const yay = (o: Olay) => { if (!kapali) try { c.enqueue(kod.encode(`${JSON.stringify(o)}\n`)); } catch { kapali = true; } };
+      try { await tara(alan, yay); } catch { yay({ t: "hata", metin: "Tarama tamamlanamadı. Biraz sonra yeniden deneyin." }); }
+      finally { suren--; if (!kapali) { kapali = true; try { c.close(); } catch { /* istemci ayrılmış */ } } }
+    },
+    cancel() { kapali = true; },
+  });
+  return new Response(akis, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" } });
+}

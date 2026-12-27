@@ -37,4 +37,4 @@ Logo geometrisi `gorsel-kaynak/logo/marka.py` içindedir. `uygula.py` site dosya
 
 ## Yönetim paneli
 
-`/yonetim` girişle açılır. `PANEL_KULLANICI` ve `PANEL_SIFRE` (en az 14 karakter) Vercel ortam değişkenlerinde tanımlanır, depoya yazılmaz. Eksikse panel kapalı kalır. Sınamalar: `npm test`.
+`/yonetim` girişle açılır ve AD Scanner dış güvenlik taramasını içerir (`lib/tarama`). `PANEL_KULLANICI` ve `PANEL_SIFRE` (en az 14 karakter) Vercel ortam değişkenlerinde tanımlanır, depoya yazılmaz. Eksikse panel kapalı kalır. Sınamalar: `npm test`.
