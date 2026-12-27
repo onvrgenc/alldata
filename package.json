@@ -1,1 +1,25 @@
-{"name":"alldata","version":"0.1.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"@fontsource-variable/ibm-plex-sans":"^5.3.1","@fontsource/ibm-plex-mono":"^5.3.2","next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1"},"devDependencies":{"@types/node":"^26.6.12","@types/react":"^19.3.4","typescript":"^7.1.2"}}
+{
+  "name": "alldata",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tldts": "^7.6.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

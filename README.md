@@ -34,3 +34,7 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 ## Logo
 
 Logo geometrisi `gorsel-kaynak/logo/marka.py` içindedir. `uygula.py` site dosyalarını, `paket.py` logo paketini ve marka kılavuzunu üretir. Renkler: lacivert `#0b1f4b`, beyaz, siyah.
+
+## Yönetim paneli
+
+`/yonetim` girişle açılır. `PANEL_KULLANICI` ve `PANEL_SIFRE` (en az 14 karakter) Vercel ortam değişkenlerinde tanımlanır, depoya yazılmaz. Eksikse panel kapalı kalır. Sınamalar: `npm test`.
