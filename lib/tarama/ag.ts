@@ -87,6 +87,10 @@ export async function sertifikaAdlari(kok: string): Promise<string[] | null> {
   const uygun = new RegExp(`^(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\\.)+${kok.replace(/[.\\]/g, "\\$&")}$`);
   const temizle = (l: string[]) => [...new Set(l.map((x) => x.toLowerCase().replace(/^\*\./, "")).filter((x) => uygun.test(x)))].sort();
   const cek = async (u: string, sure: number) => { const r = await fetch(u, { signal: AbortSignal.timeout(sure), cache: "no-store" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  try { return temizle(((await cek(`https://api.certspotter.com/v1/issuances?domain=${kok}&include_subdomains=true&expand=dns_names`, 10000)) as { dns_names: string[] }[]).flatMap((x) => x.dns_names)); } catch { /* ikinci kaynak denenir */ }
-  try { return temizle(((await cek(`https://crt.sh/?q=${encodeURIComponent(`%.${kok}`)}&output=json&exclude=expired`, 18000)) as { name_value: string }[]).flatMap((x) => x.name_value.split("\n"))); } catch { return null; }
+  /* İki kaynak birlikte sorulur; biri yanıt vermezse diğeri yeter. */
+  const l = await Promise.allSettled([
+    cek(`https://api.certspotter.com/v1/issuances?domain=${kok}&include_subdomains=true&expand=dns_names`, 10000).then((j) => (j as { dns_names: string[] }[]).flatMap((x) => x.dns_names)),
+    cek(`https://crt.sh/?q=${encodeURIComponent(`%.${kok}`)}&output=json&exclude=expired`, 15000).then((j) => (j as { name_value: string }[]).flatMap((x) => x.name_value.split("\n"))),
+  ]);
+  return l.every((x) => x.status === "rejected") ? null : temizle(l.flatMap((x) => (x.status === "fulfilled" ? x.value : [])));
 }

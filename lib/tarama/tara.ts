@@ -5,8 +5,11 @@ import { dkim, dmarc, dnsKontrol, kontrol, mtaSts, notla, sayfaCoz, spf, tlsKont
 import type { Bilgi, Kontrol, ModulKod, Olay, Varlik } from "./tur";
 
 const DKIM = ["default", "google", "selector1", "selector2", "k1", "k2", "s1", "s2", "mail", "dkim", "smtp", "zoho", "resend", "mx", "email", "cf2024-1"];
-const VARLIK_SINIRI = 80;
+const VARLIK_SINIRI = 100;
+/* Sertifika kayıtlarında görünmeyebilen yaygın adlar; yalnızca DNS'e sorulur. */
+const YAYGIN = ["www", "mail", "webmail", "posta", "eposta", "smtp", "imap", "autodiscover", "vpn", "uzak", "remote", "portal", "intranet", "destek", "helpdesk", "api", "app", "test", "dev", "staging", "ftp", "ebys", "bim", "cdn", "panel", "giris", "sso", "ns1", "ns2", "blog"];
 const dene = <T,>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
+const tarih = (x?: string) => (x && !Number.isNaN(Date.parse(x)) ? new Date(x).toLocaleDateString("tr-TR", { dateStyle: "long", timeZone: "Europe/Istanbul" }) : "bilinmiyor");
 const nokta = (l: string[]) => l.map((x) => x.replace(/\.$/, ""));
 
 async function sirayla<T, R>(l: T[], n: number, f: (x: T) => Promise<R>): Promise<R[]> {
@@ -76,7 +79,7 @@ export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void>
     }
     return null;
   })();
-  const mxSoz = dene(kayit(kok, "MX")).then((x) => x && nokta(x.filter((y) => !/^\d+\s+\.$/.test(y))));
+  const mxSoz = dene(kayit(kok, "MX")).then((x) => x && nokta(x.filter((y) => !/^\d+\s+\.$/.test(y))).sort((p, q) => parseInt(p) - parseInt(q)));
 
   await Promise.all([
     modul("dns", async () => {
@@ -91,7 +94,7 @@ export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void>
         Promise.all(DKIM.map(async (x) => ((await dene(kayit(`${x}._domainkey.${kok}`, "TXT")))?.some((y) => /(^|;)\s*p=[A-Za-z0-9+/]/.test(y)) ? x : null)))]);
       const sorgu = txt ? await spfSorgu(txt) : null, dkVar = dk.filter((x) => x !== null);
       yaz("eposta", `${mx?.length ?? 0} e-posta sunucusu, ${dkVar.length} DKIM anahtarı`);
-      bilgiler.eposta = [{ baslik: "E-posta", satir: [["Alıcı sunucular", mx?.join(", ") || "Yok"], ["DKIM adları", dkVar.join(", ") || "Bilinen adlarda yok"]] }];
+      bilgiler.eposta = [{ baslik: "E-posta", satir: [["Alıcı sunucular", mx?.map((x) => x.split(" ").at(-1)).join(", ") || "Yok"], ["DKIM adları", dkVar.join(", ") || "Bilinen adlarda yok"]] }];
       return [...spf(txt, sorgu), dmarc(d), dkim(dkVar), mtaSts(sts, !!mx?.length), tlsRpt(rpt, !!mx?.length)];
     }),
     modul("tls", async () => {
@@ -99,7 +102,7 @@ export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void>
       const [http, ...v] = await Promise.all([dene(izle("http:", konak)), ...(["TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"] as const).map((x) => (sifreli ? tlsDene(sifreli.konak, sifreli.ip, x) : null))]);
       const surum = { TLSv1: v[0], "TLSv1.1": v[1], "TLSv1.2": v[2], "TLSv1.3": v[3] }, c = sifreli?.yanit.sertifika;
       yaz("tls", c ? `Sertifika: ${c.veren ?? "bilinmiyor"}, ${c.surum}` : "Sertifika okunamadı");
-      if (c) bilgiler.tls = [{ baslik: "Sertifika", satir: [["Konu", c.konu ?? "Bilinmiyor"], ["Veren", c.veren ?? "Bilinmiyor"], ["Geçerlilik", `${c.baslangic} / ${c.bitis}`], ["Bağlantı", `${c.surum}, ${c.sifre}`], ["Kapsadığı adlar", (c.adlar ?? []).slice(0, 20).join(", ") + ((c.adlar?.length ?? 0) > 20 ? ` ve ${c.adlar!.length - 20} ad daha` : "")]] }];
+      if (c) bilgiler.tls = [{ baslik: "Sertifika", satir: [["Konu", c.konu ?? "Bilinmiyor"], ["Veren", c.veren ?? "Bilinmiyor"], ["Geçerlilik", `${tarih(c.baslangic)} ile ${tarih(c.bitis)} arası`], ["Bağlantı", `${c.surum}, ${c.sifre}`], ["Kapsadığı adlar", (c.adlar ?? []).slice(0, 20).join(", ") + ((c.adlar?.length ?? 0) > 20 ? ` ve ${c.adlar!.length - 20} ad daha` : "")]] }];
       return tlsKontrol({ s: c, hata: s && !sifreli ? "Site HTTPS yerine HTTP'ye yönleniyor" : httpsHata, yonlenme: http ? http.protokol === "https:" : null, surum }, Date.now());
     }),
     modul("web", async () => {
@@ -113,16 +116,19 @@ export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void>
       return webKontrol(sayfa);
     }),
     modul("varlik", async () => {
-      const [adlar, s] = await Promise.all([sertifikaAdlari(kok), siteSoz]);
-      const alt = adlar?.filter((x) => x !== kok) ?? [], bakilan = alt.slice(0, VARLIK_SINIRI);
-      yaz("varlik", adlar ? `Sertifika kayıtlarında ${alt.length} alt alan adı` : "Sertifika kayıtlarına ulaşılamadı");
+      /* Rastgele bir ad da çözülüyorsa joker kayıt vardır; yaygın ad denemesi yanıltıcı olur. */
+      const joker = dene(dns(`yok-${Math.random().toString(36).slice(2, 12)}.${kok}`, "A")).then((r) => r === null || r.kayit.length > 0 || r.cname.length > 0);
+      const yayginSoz = joker.then(async (j) => { yaz("varlik", j ? "Joker DNS kaydı var veya ölçülemedi, yaygın adlar atlandı" : `${YAYGIN.length} yaygın ad DNS'te aranıyor`); return j ? [] : (await sirayla(YAYGIN, 10, async (x) => { const r = await dene(dns(`${x}.${kok}`, "A")); return r && (r.kayit.length || r.cname.length) ? `${x}.${kok}` : ""; })).filter(Boolean); });
+      const [adlar, yaygin, s] = await Promise.all([sertifikaAdlari(kok), yayginSoz, siteSoz]);
+      const alt = [...new Set([...yaygin, ...(adlar ?? [])])].filter((x) => x !== kok), bakilan = alt.slice(0, VARLIK_SINIRI);
+      yaz("varlik", adlar ? `Toplam ${alt.length} alt alan adı bulundu` : "Sertifika kayıtlarına ulaşılamadı");
       varliklar = await sirayla(bakilan, 12, async (ad): Promise<Varlik> => {
         const r = await dene(dns(ad, "A")), hedef = r?.cname.at(-1);
         if (r?.durum === 3 && hedef) return { ad, ip: [], hedef, durum: "kopuk" };
         if (r?.kayit.length) return { ad, ip: r.kayit, hedef, durum: r.kayit.some((ip) => !herkeseAcikIp(ip)) ? "ozel" : "acik" };
         return { ad, ip: [], hedef, durum: "yok" };
       });
-      varlikNotu = !adlar ? "Sertifika şeffaflık kayıtlarına şu an ulaşılamadı. Biraz sonra yeniden deneyin." : alt.length > VARLIK_SINIRI ? `${alt.length} ad bulundu, ilk ${VARLIK_SINIRI} tanesi incelendi.` : `${alt.length} ad bulundu. Liste sertifika şeffaflık kayıtlarından gelir, bütün alt alan adlarını kapsamayabilir.`;
+      varlikNotu = !adlar ? "Sertifika şeffaflık kayıtlarına şu an ulaşılamadı, yalnızca yaygın adlara bakıldı. Tam liste için biraz sonra yeniden deneyin." : alt.length > VARLIK_SINIRI ? `${alt.length} ad bulundu, ilk ${VARLIK_SINIRI} tanesi incelendi.` : `${alt.length} ad bulundu. Liste sertifika şeffaflık kayıtlarından ve yaygın adlardan oluşur, bütün alt alan adlarını kapsamayabilir.`;
       yaz("varlik", `${varliklar.filter((v) => v.durum === "acik").length} tanesi yayında`);
       let guvenlikTxt: boolean | null = null;
       if (s?.protokol === "https:") { const r = await dene(iste("https:", s.konak, "/.well-known/security.txt", s.ip, true)); guvenlikTxt = r ? r.durum === 200 && /^contact:/im.test(r.govde.slice(0, 20000)) : null; }
