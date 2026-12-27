@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import Logo from "@/components/Logo";
-import { DERIN_MODULLER, MODULLER, type Kontrol, type ModulKod, type Olay, type OnayDurumu, type Rapor, type Varlik } from "@/lib/tarama/tur";
+import { DERIN_MODULLER, MODULLER, SURUM, type Kontrol, type ModulKod, type Olay, type OnayDurumu, type Rapor, type Varlik } from "@/lib/tarama/tur";
 
 type Sinif = "yuksek" | "orta" | "dusuk" | "gecti" | "bilgi" | "olculemedi";
 const SINIF: Record<Sinif, string> = { yuksek: "Yüksek", orta: "Orta", dusuk: "Düşük", gecti: "Geçti", bilgi: "Bilgi", olculemedi: "Ölçülemedi" };
 const SIRA: Sinif[] = ["yuksek", "orta", "dusuk", "olculemedi", "bilgi", "gecti"];
 const sinif = (k: Kontrol): Sinif => (k.sonuc === "kaldi" || k.sonuc === "uyari" ? (k.onem === "bilgi" ? "dusuk" : k.onem) : k.sonuc);
 const TUM = [...MODULLER, ...DERIN_MODULLER];
-const modulAdi = (m: ModulKod) => TUM.find((x) => x.kod === m)!.ad;
+const modulAdi = (m: ModulKod) => TUM.find((x) => x.kod === m)?.ad ?? m;
 const VARLIK: Record<Varlik["durum"], string> = { acik: "Yayında", yok: "Yanıt yok", kopuk: "Kopuk kayıt", ozel: "İç ağ adresi" };
 const sn = (ms: number) => `${(ms / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`;
 
@@ -30,7 +30,7 @@ export default function Tarayici() {
     if (o.t === "gunluk") setGunluk((g) => [...g, o]);
     else if (o.t === "modul") setModul((m) => ({ ...m, [o.m]: o.durum === "basladi" ? { ...m[o.m], durum: "basladi", bas: o.ms } : { ...m[o.m], durum: "bitti", son: o.ms, kontrol: o.kontrol ?? 0, sorun: o.sorun ?? 0 } }));
     else if (o.t === "rapor") setRapor(o.rapor);
-    else setHata(o.metin);
+    else if (o.t === "hata") setHata(o.metin);
   }
   async function basla(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -54,7 +54,7 @@ export default function Tarayici() {
     setHedef(alan); setHata(""); setRapor(null); setGunluk([]); setModul(BOS); setGecen(0); setSuruyor(true);
     let bitti = false;
     try {
-      const y = await fetch("/yonetim/tara", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alan, derin: derinMi }) });
+      const y = await fetch("/yonetim/tara", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alan, derin: derinMi, surum: SURUM }) });
       if (y.status === 401) { location.reload(); return; }
       if (!y.ok || !y.body) { setHata(((await y.json().catch(() => null)) as { hata?: string } | null)?.hata ?? "Tarama başlatılamadı."); return; }
       const oku = y.body.pipeThrough(new TextDecoderStream()).getReader(); let ara = "";
@@ -64,8 +64,8 @@ export default function Tarayici() {
         const p = (ara + value).split("\n"); ara = p.pop()!;
         for (const s of p) if (s) { const o = JSON.parse(s) as Olay; if (o.t === "rapor" || o.t === "hata") bitti = true; isle(o); }
       }
-      if (!bitti) setHata("Bağlantı tarama bitmeden kesildi. Yeniden deneyin.");
-    } catch { setHata("Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin."); }
+      if (!bitti) setHata("Bağlantı tarama bitmeden kesildi. Ekranı açık tutup yeniden deneyin.");
+    } catch { setHata("Bağlantı kesildi. İnternetinizi kontrol edin, tarama sürerken ekranı açık tutun ve yeniden deneyin."); }
     finally { setSuruyor(false); }
   }
 

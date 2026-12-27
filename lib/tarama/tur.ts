@@ -10,6 +10,7 @@ export type Olay =
   | { t: "gunluk"; m: ModulKod | "sistem"; ms: number; metin: string }
   | { t: "modul"; m: ModulKod; durum: "basladi" | "bitti"; ms: number; kontrol?: number; sorun?: number }
   | { t: "rapor"; rapor: Rapor }
+  | { t: "nabiz" }
   | { t: "hata"; metin: string };
 
 export type OnayDurumu = { kok: string; ad: string; deger: string; onayli: boolean };
@@ -27,3 +28,5 @@ export const MODULLER: { kod: ModulKod; ad: string; aciklama: string }[] = [
   { kod: "varlik", ad: "Dış varlıklar", aciklama: "Sertifika kayıtlarından alt alan adları, kopuk kayıtlar" },
   { kod: "altyapi", ad: "Altyapı", aciklama: "IP adresi, ağ sahibi, ülke, IPv6" },
 ];
+/* Açık kalmış eski sekme ile yeni sunucunun konuşmasını önler. Modül eklenince kendiliğinden, olay biçimi değişince elle artar. */
+export const SURUM = `1:${[...MODULLER, ...DERIN_MODULLER].map((m) => m.kod).join(",")}`;
