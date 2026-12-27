@@ -1,10 +1,11 @@
 export type Sonuc = "gecti" | "uyari" | "kaldi" | "olculemedi" | "bilgi";
 export type Onem = "yuksek" | "orta" | "dusuk" | "bilgi";
-export type ModulKod = "dns" | "eposta" | "tls" | "web" | "varlik" | "altyapi" | "derin";
+export type ModulKod = "dns" | "eposta" | "tls" | "web" | "varlik" | "altyapi" | "kesif" | "dosya" | "yazilim" | "altalan";
 export type Kontrol = { kod: string; modul: ModulKod; ad: string; sonuc: Sonuc; onem: Onem; puan: number; tavan: number; durum: string; kanit?: string[]; etki?: string; cozum?: string; kaynak?: string };
 export type Varlik = { ad: string; ip: string[]; hedef?: string; durum: "acik" | "yok" | "kopuk" | "ozel" };
 export type Bilgi = { baslik: string; satir: [string, string][] };
-export type Rapor = { alan: string; konak: string; not: string; puan: number; zaman: string; sureMs: number; derin: boolean; kontroller: Kontrol[]; varliklar: Varlik[]; varlikNotu: string; bilgiler: Bilgi[]; kisit?: string };
+export type Sayfa = { yol: string; durum: number; baslik: string; form: number };
+export type Rapor = { alan: string; konak: string; not: string; puan: number; zaman: string; sureMs: number; derin: boolean; kontroller: Kontrol[]; varliklar: Varlik[]; varlikNotu: string; bilgiler: Bilgi[]; sayfalar: Sayfa[]; kisit?: string };
 export type Olay =
   | { t: "gunluk"; m: ModulKod | "sistem"; ms: number; metin: string }
   | { t: "modul"; m: ModulKod; durum: "basladi" | "bitti"; ms: number; kontrol?: number; sorun?: number }
@@ -12,7 +13,12 @@ export type Olay =
   | { t: "hata"; metin: string };
 
 export type OnayDurumu = { kok: string; ad: string; deger: string; onayli: boolean };
-export const DERIN_MODUL: { kod: ModulKod; ad: string; aciklama: string } = { kod: "derin", ad: "Derin tarama", aciklama: "Açık kalmış dosyalar, eski kitaplıklar, gömülü anahtarlar" };
+export const DERIN_MODULLER: { kod: ModulKod; ad: string; aciklama: string }[] = [
+  { kod: "kesif", ad: "Site gezintisi", aciklama: "60 sayfaya kadar formlar, çerezler, hata iletileri, kişisel veri" },
+  { kod: "dosya", ad: "Açık kalmış dosyalar", aciklama: "120'den fazla adres: ayar, yedek, döküm, yönetim ekranı" },
+  { kod: "yazilim", ad: "Yazılım ve CVE", aciklama: "Kitaplık, sunucu ve eklenti sürümleri, güncel açık kayıtları" },
+  { kod: "altalan", ad: "Alt alan taraması", aciklama: "15 alt alan adına kadar sertifika, açık dosya, test ortamı" },
+];
 export const MODULLER: { kod: ModulKod; ad: string; aciklama: string }[] = [
   { kod: "dns", ad: "Alan adı ve DNS", aciklama: "DNSSEC, sertifika yetkisi, ad sunucusu yedekliliği" },
   { kod: "eposta", ad: "E-posta güvenliği", aciklama: "SPF, DMARC, DKIM, iletim şifrelemesi" },

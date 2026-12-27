@@ -143,6 +143,6 @@ export function notla(kontroller: Kontrol[]): Pick<Rapor, "not" | "puan" | "kisi
   if (tavan < 55) return { not: "?", puan: 0, kisit: "Yeterli ölçüm alınamadığı için not verilmedi." };
   let puan = Math.round((toplam / tavan) * 100), kisit: string | undefined;
   if (kontroller.some((k) => k.kod === "TL-01" && k.sonuc === "kaldi") && puan > 55) { puan = 55; kisit = "Sertifika geçersiz olduğu için not en fazla D olabilir."; }
-  if (kontroller.some((k) => (["DR-01", "DR-02", "DR-06"].includes(k.kod)) && k.sonuc === "kaldi") && puan > 40) { puan = 40; kisit = "Gizli bilgi açıkta olduğu için not en fazla E olabilir."; }
+  if (kontroller.some((k) => (["DR-01", "DR-02", "DR-06", "AA-01"].includes(k.kod)) && k.sonuc === "kaldi") && puan > 40) { puan = 40; kisit = "Gizli bilgi açıkta olduğu için not en fazla E olabilir."; }
   return { not: puan >= 90 ? "A" : puan >= 75 ? "B" : puan >= 60 ? "C" : puan >= 45 ? "D" : puan >= 30 ? "E" : "F", puan, kisit };
 }

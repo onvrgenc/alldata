@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import Logo from "@/components/Logo";
-import { DERIN_MODUL, MODULLER, type Kontrol, type ModulKod, type Olay, type OnayDurumu, type Rapor, type Varlik } from "@/lib/tarama/tur";
+import { DERIN_MODULLER, MODULLER, type Kontrol, type ModulKod, type Olay, type OnayDurumu, type Rapor, type Varlik } from "@/lib/tarama/tur";
 
 type Sinif = "yuksek" | "orta" | "dusuk" | "gecti" | "bilgi" | "olculemedi";
 const SINIF: Record<Sinif, string> = { yuksek: "Yüksek", orta: "Orta", dusuk: "Düşük", gecti: "Geçti", bilgi: "Bilgi", olculemedi: "Ölçülemedi" };
 const SIRA: Sinif[] = ["yuksek", "orta", "dusuk", "olculemedi", "bilgi", "gecti"];
 const sinif = (k: Kontrol): Sinif => (k.sonuc === "kaldi" || k.sonuc === "uyari" ? (k.onem === "bilgi" ? "dusuk" : k.onem) : k.sonuc);
-const TUM = [...MODULLER, DERIN_MODUL];
+const TUM = [...MODULLER, ...DERIN_MODULLER];
 const modulAdi = (m: ModulKod) => TUM.find((x) => x.kod === m)!.ad;
 const VARLIK: Record<Varlik["durum"], string> = { acik: "Yayında", yok: "Yanıt yok", kopuk: "Kopuk kayıt", ozel: "İç ağ adresi" };
 const sn = (ms: number) => `${(ms / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`;
@@ -81,7 +81,7 @@ export default function Tarayici() {
         </form>
         <fieldset className="sc-tur" disabled={suruyor || bakiyor}><legend>Tarama türü</legend>
           <label><input type="radio" name="tur" checked={!derin} onChange={() => { setDerin(false); setOnay(null); }} /><span><strong>Dış tarama</strong>Herkese açık bilgiler, her alan adı için</span></label>
-          <label><input type="radio" name="tur" checked={derin} onChange={() => setDerin(true)} /><span><strong>Derin tarama</strong>Açık kalmış dosyalar ve eski yazılımlar, yalnızca onaylı alan adı için</span></label>
+          <label><input type="radio" name="tur" checked={derin} onChange={() => setDerin(true)} /><span><strong>Derin tarama</strong>Siteyi gezer, dosya, yazılım ve alt alan adlarını inceler, yalnızca onaylı alan adı için</span></label>
         </fieldset>
         <p className="yn-hata" role="alert">{hata}</p>
       </section>
@@ -91,7 +91,7 @@ export default function Tarayici() {
           <h2>{onay.kok}: {onay.onayli ? "onaylı" : "onay bekliyor"}</h2>
           {!onay.onayli && <><p>Alan adının size ait olduğunu göstermek için DNS ayarlarına şu TXT kaydını ekleyin. Kayıt genellikle birkaç dakikada görünür.</p>
             <dl><Kopya ad="Tür" deger="TXT" /><Kopya ad="Ad" deger={onay.ad} not={`Panel alan adını kendisi ekliyorsa yalnızca _alldata-dogrulama yazın.`} /><Kopya ad="Değer" deger={onay.deger} /></dl></>}
-          {onay.onayli && <><p>DNS kaydı bulundu. Tarama yaklaşık 50 istek gönderir, parola denemez ve bulduğu açığı kullanmaz.</p>
+          {onay.onayli && <><p>DNS kaydı bulundu. Tarama siteyi gezer ve en çok birkaç yüz istek gönderir. Form göndermez, parola denemez, bulduğu açığı kullanmaz. Birkaç dakika sürebilir, bu sırada sayfayı kapatmayın.</p>
             <label className="sc-yetki"><input type="checkbox" checked={yetki} onChange={(e) => setYetki(e.target.checked)} /><span>Bu alan adını ve üzerinde çalıştığı sistemi taratmaya yetkiliyim.</span></label></>}
           <div className="sc-eylem">{onay.onayli ? <button type="button" className="ana" disabled={!yetki} onClick={() => tara(onay.kok, true)}>Derin taramayı başlatın</button> : <button type="button" className="ana" disabled={bakiyor} onClick={() => onayla(onay.kok)}>{bakiyor ? "Bakılıyor" : "Kaydı kontrol edin"}</button>}</div>
         </section>
@@ -101,7 +101,7 @@ export default function Tarayici() {
         <section className="sc-kapsam">
           <h2>Taramanın kapsamı</h2>
           <dl>{MODULLER.map((m) => <div key={m.kod}><dt>{m.ad}</dt><dd>{m.aciklama}</dd></div>)}</dl>
-          <div className="sc-kilit"><h3>Derin tarama, alan adı doğrulaması ister</h3><p>Açık kalmış dosyalar, yedekler, yönetim ekranları, eski kitaplıklar ve gömülü anahtarlar yalnızca sahibi DNS kaydıyla onaylanan alan adında aranır. Kapı taraması bu sürümde yok.</p></div>
+          <div className="sc-kilit"><h3>Derin tarama, alan adı doğrulaması ister</h3><p>Aşağıdaki modüller yalnızca sahibi DNS kaydıyla onaylanan alan adında çalışır. Kapı taraması bu sürümde yok.</p><dl>{DERIN_MODULLER.map((m) => <div key={m.kod}><dt>{m.ad}</dt><dd>{m.aciklama}</dd></div>)}</dl></div>
         </section>
       )}
 
@@ -124,7 +124,7 @@ function Kopya({ ad, deger, not }: { ad: string; deger: string; not?: string }) 
   return <div><dt>{ad}</dt><dd><code>{deger}</code>{not && <small>{not}</small>}</dd><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(deger); setTamam(true); setTimeout(() => setTamam(false), 1800); } catch { /* izin yoksa metin elle seçilebilir */ } }}>{tamam ? "Kopyalandı" : "Kopyalayın"}</button></div>;
 }
 
-const SEKME = ["Özet", "Bulgular", "Varlıklar", "Teknik bilgi", "Tarama kaydı"] as const;
+const SEKME = ["Özet", "Bulgular", "Varlıklar", "Sayfalar", "Teknik bilgi", "Tarama kaydı"] as const;
 
 function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
   const [sekme, setSekme] = useState<(typeof SEKME)[number]>("Özet"), [suz, setSuz] = useState<Sinif | "hepsi">("hepsi");
@@ -152,7 +152,7 @@ function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
         <div className="sc-eylem"><button type="button" onClick={yazdir}>PDF</button><button type="button" onClick={indir}>JSON</button></div>
       </header>
       <dl className="sc-sayim">{(["yuksek", "orta", "dusuk", "gecti", "olculemedi"] as Sinif[]).map((s) => <div key={s}><dt>{SINIF[s]}</dt><dd className={say(s) ? `o-${s}` : "o-bilgi"}>{say(s)}</dd></div>)}</dl>
-      <div className="sc-sekme" role="tablist" aria-label="Rapor bölümleri">{SEKME.map((s) => <button key={s} type="button" role="tab" aria-selected={sekme === s} onClick={() => setSekme(s)}>{s}{s === "Bulgular" ? ` (${r.kontroller.length})` : s === "Varlıklar" ? ` (${r.varliklar.length})` : ""}</button>)}</div>
+      <div className="sc-sekme" role="tablist" aria-label="Rapor bölümleri">{SEKME.filter((s) => s !== "Sayfalar" || r.sayfalar.length > 0).map((s) => <button key={s} type="button" role="tab" aria-selected={sekme === s} onClick={() => setSekme(s)}>{s}{s === "Bulgular" ? ` (${r.kontroller.length})` : s === "Varlıklar" ? ` (${r.varliklar.length})` : s === "Sayfalar" ? ` (${r.sayfalar.length})` : ""}</button>)}</div>
 
       <div className="sc-pano" role="tabpanel" aria-label="Özet" hidden={sekme !== "Özet"}>
         <section><h3>Öncelikli işler</h3>{isler.length ? <ol className="sc-is">{isler.map((k) => <li key={k.kod}><em className={`o-${sinif(k)}`}>{SINIF[sinif(k)]}</em><div><strong>{k.ad}: {k.durum}</strong><p>{k.cozum}</p></div></li>)}</ol> : <p>Düzeltilmesi gereken bir bulgu yok.</p>}</section>
@@ -177,6 +177,10 @@ function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
       <div className="sc-pano" role="tabpanel" aria-label="Varlıklar" hidden={sekme !== "Varlıklar"}>
         <section><h3>Alt alan adları</h3><p className="o-bilgi">{r.varlikNotu}</p>{r.varliklar.length > 0 && <div className="sc-tablo sc-varlik"><table><thead><tr><th>Ad</th><th>Durum</th><th>IP adresi</th><th>Yönlendiği ad</th></tr></thead><tbody>{r.varliklar.map((v) => <tr key={v.ad}><td className="mono">{v.ad}</td><td className={v.durum === "kopuk" ? "o-yuksek" : v.durum === "ozel" ? "o-orta" : v.durum === "acik" ? "o-gecti" : "o-bilgi"}>{VARLIK[v.durum]}</td><td className="mono" data-bos={v.ip.length ? undefined : ""}>{v.ip.join(", ") || "Yok"}</td><td className="mono" data-bos={v.hedef ? undefined : ""}>{v.hedef ?? "Yok"}</td></tr>)}</tbody></table></div>}</section>
       </div>
+
+      {r.sayfalar.length > 0 && <div className="sc-pano" role="tabpanel" aria-label="Sayfalar" hidden={sekme !== "Sayfalar"}>
+        <section><h3>Gezilen sayfalar</h3><p className="o-bilgi">Benzer adreslerden yalnızca birkaç örnek alınır. İçeriği betikle yüklenen bağlantılar görülmeyebilir.</p><div className="sc-tablo sc-varlik"><table><thead><tr><th>Adres</th><th>Yanıt</th><th>Başlık</th><th>Form</th></tr></thead><tbody>{r.sayfalar.map((s) => <tr key={s.yol}><td className="mono">{s.yol}</td><td className={s.durum >= 500 ? "o-yuksek" : s.durum >= 400 ? "o-orta" : "o-gecti"}>{s.durum}</td><td data-bos={s.baslik ? undefined : ""}>{s.baslik || "Yok"}</td><td data-bos={s.form ? undefined : ""}>{s.form ? `${s.form} form` : "Yok"}</td></tr>)}</tbody></table></div></section>
+      </div>}
 
       <div className="sc-pano" role="tabpanel" aria-label="Teknik bilgi" hidden={sekme !== "Teknik bilgi"}>
         {r.bilgiler.map((b) => <section key={b.baslik}><h3>{b.baslik}</h3><dl className="sc-bilgi">{b.satir.map(([a, d]) => <div key={a}><dt>{a}</dt><dd>{d}</dd></div>)}</dl></section>)}

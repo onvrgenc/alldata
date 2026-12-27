@@ -463,3 +463,5 @@ button { font: inherit; color: inherit; }
 .sc-yetki { display: flex; gap: 12px; margin-top: 18px; cursor: pointer; } .sc-onay .sc-eylem { margin-top: 20px; } .sc-eylem .ana { background: var(--kobalt); border-color: var(--kobalt); color: #fff; padding: 12px 20px; } .sc-eylem .ana:hover { background: var(--kobalt-koyu); color: #fff; } .sc-eylem .ana:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 560px) { .sc-onay dl div { grid-template-columns: 1fr auto; gap: 2px 12px; } .sc-onay dd { grid-column: 1 / -1; grid-row: 2; } }
 @media print { .sc-onay { display: none; } }
+
+.sc-kapsam .sc-kilit dl { margin: 12px -22px -20px; } @media (min-width: 561px) { .sc-kapsam .sc-kilit dl { grid-template-columns: 1fr 1fr; } }

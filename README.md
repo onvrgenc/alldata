@@ -39,4 +39,4 @@ Logo geometrisi `gorsel-kaynak/logo/marka.py` içindedir. `uygula.py` site dosya
 
 `/yonetim` girişle açılır ve AD Scanner dış güvenlik taramasını içerir (`lib/tarama`). `PANEL_KULLANICI` ve `PANEL_SIFRE` (en az 14 karakter) Vercel ortam değişkenlerinde tanımlanır, depoya yazılmaz. Eksikse panel kapalı kalır. Sınamalar: `npm test`.
 
-Derin tarama yalnızca `_alldata-dogrulama.<alan adı>` TXT kaydı doğru olan alan adında çalışır; kayıt her taramada sunucuda yeniden okunur (`lib/tarama/onay.ts`). Kapı taraması yapılmaz.
+Derin tarama site gezintisi, açık dosya, yazılım/CVE ve alt alan modüllerinden oluşur (`lib/tarama/derin.ts`); form göndermez ve hiçbir veriyi değiştirmez. Yalnızca `_alldata-dogrulama.<alan adı>` TXT kaydı doğru olan alan adında çalışır; kayıt her taramada sunucuda yeniden okunur (`lib/tarama/onay.ts`). Kapı taraması yapılmaz.

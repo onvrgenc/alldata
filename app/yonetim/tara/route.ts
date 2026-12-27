@@ -4,7 +4,7 @@ import { tara } from "@/lib/tarama/tara";
 import type { Olay } from "@/lib/tarama/tur";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 let suren = 0;
 
@@ -22,7 +22,7 @@ export async function POST(istek: Request) {
   const akis = new ReadableStream({
     async start(c) {
       const yay = (o: Olay) => { if (!kapali) try { c.enqueue(kod.encode(`${JSON.stringify(o)}\n`)); } catch { kapali = true; } };
-      try { await tara(alan, yay, derin); } catch { yay({ t: "hata", metin: "Tarama tamamlanamadı. Biraz sonra yeniden deneyin." }); }
+      try { await tara(alan, yay, derin, () => kapali); } catch { yay({ t: "hata", metin: "Tarama tamamlanamadı. Biraz sonra yeniden deneyin." }); }
       finally { suren--; if (!kapali) { kapali = true; try { c.close(); } catch { /* istemci ayrılmış */ } } }
     },
     cancel() { kapali = true; },
