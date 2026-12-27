@@ -1,4 +1,5 @@
 import "server-only";
+import { Resolver } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
@@ -34,11 +35,12 @@ export async function ipBul(konak: string): Promise<string | null> {
 }
 
 const ilk = (x: string | string[] | undefined) => (Array.isArray(x) ? x[0] : x);
-export function iste(protokol: "http:" | "https:", konak: string, yol: string, ip: string, govdeOku = false): Promise<Yanit> {
+export function iste(protokol: "http:" | "https:", konak: string, yol: string, ip: string, govdeOku = false, ek: { yontem?: "GET" | "OPTIONS"; ustBoy?: number } = {}): Promise<Yanit> {
+  const ustBoy = ek.ustBoy ?? GOVDE;
   return new Promise((tamam, hata) => {
     const guvenli = protokol === "https:";
     const secenek: https.RequestOptions = {
-      host: konak, port: ORTAK_KAPI[protokol], path: yol, method: "GET", agent: false, timeout: SURE,
+      host: konak, port: ORTAK_KAPI[protokol], path: yol, method: ek.yontem ?? "GET", agent: false, timeout: SURE,
       headers: { "User-Agent": "Mozilla/5.0 (compatible; AllData-Scanner/1.0; +https://alldata.com.tr)", Accept: "text/html,*/*;q=0.8", "Accept-Language": "tr,en;q=0.5", "Accept-Encoding": "identity" },
       lookup: (_ad, o, geri) => {
         const aile = net.isIP(ip);
@@ -58,7 +60,7 @@ export function iste(protokol: "http:" | "https:", konak: string, yol: string, i
       const parca: Buffer[] = []; let boy = 0;
       const ver = () => { if (bitti) return; bitti = true; tamam({ durum: y.statusCode ?? 0, basliklar: y.headers, govde: Buffer.concat(parca).toString("utf8"), sertifika }); y.destroy(); };
       if (!govdeOku) return ver();
-      y.on("data", (d: Buffer) => { parca.push(d); boy += d.length; if (boy > GOVDE) ver(); });
+      y.on("data", (d: Buffer) => { parca.push(d); boy += d.length; if (boy > ustBoy) ver(); });
       y.on("end", ver); y.on("error", ver); y.on("aborted", ver);
     });
     const bekci = setTimeout(() => i.destroy(new Error("Zaman aşımı")), SURE + 2000);
@@ -80,6 +82,19 @@ export function tlsDene(konak: string, ip: string, surum: tls.SecureVersion): Pr
     /* TLS uyarısı ya da el sıkışmada kapatma ret demektir; diğer ağ hataları ölçüm değildir. */
     s.once("error", (e: NodeJS.ErrnoException) => bitir(/alert|ECONNRESET|UNSUPPORTED_PROTOCOL/i.test(`${e.code} ${e.message}`) ? false : null));
   });
+}
+
+/* TXT kaydını önce alan adının kendi ad sunucularına sorar; böylece yeni eklenen kayıt önbelleği beklemez. */
+export async function yetkiliTxt(ad: string, kok: string): Promise<string[]> {
+  const dogrudan = (async () => {
+    const ns = (await kayit(kok, "NS")).slice(0, 3).map((x) => x.replace(/\.$/, ""));
+    const ip = (await Promise.all(ns.map((n) => kayit(n, "A").catch(() => [])))).flat().filter((x) => net.isIPv4(x) && herkeseAcikIp(x)).slice(0, 4);
+    if (!ip.length) return [];
+    const r = new Resolver({ timeout: 3000, tries: 1 }); r.setServers(ip);
+    return (await r.resolveTxt(ad)).map((x) => x.join(""));
+  })();
+  const l = await Promise.allSettled([dogrudan, kayit(ad, "TXT")]);
+  return l.flatMap((x) => (x.status === "fulfilled" ? x.value : []));
 }
 
 /* Sertifika şeffaflık kayıtlarından alt alan adları. Hedefe istek gitmez. */

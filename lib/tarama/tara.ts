@@ -2,6 +2,7 @@ import "server-only";
 import { alanAdi, herkeseAcikIp } from "./adres";
 import { dns, ipBul, iste, kayit, sertifikaAdlari, tlsDene, type Yanit } from "./ag";
 import { dkim, dmarc, dnsKontrol, kontrol, mtaSts, notla, sayfaCoz, spf, tlsKontrol, tlsRpt, varlikKontrol, webKontrol, type Sayfa } from "./kural";
+import { derinTara } from "./derin";
 import type { Bilgi, Kontrol, ModulKod, Olay, Varlik } from "./tur";
 
 const DKIM = ["default", "google", "selector1", "selector2", "k1", "k2", "s1", "s2", "mail", "dkim", "smtp", "zoho", "resend", "mx", "email", "cf2024-1"];
@@ -51,12 +52,12 @@ async function spfSorgu(txt: string[]): Promise<number | null> {
   try { await gez(s[0]); return n; } catch { return null; }
 }
 
-export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void> {
+export async function tara(girdi: string, yay: (o: Olay) => void, derin = false): Promise<void> {
   const bas = Date.now(), ms = () => Date.now() - bas;
   const a = alanAdi(girdi);
   if (!a) return yay({ t: "hata", metin: "Geçerli bir alan adı yazın. Örnek: kurum.com.tr" });
   const { kok } = a, yaz = (m: ModulKod | "sistem", metin: string) => yay({ t: "gunluk", m, ms: ms(), metin });
-  yaz("sistem", `Hedef: ${kok}`);
+  yaz("sistem", `Hedef: ${kok}${derin ? ", derin tarama, alan adı onaylı" : ""}`);
   const nsy = await dene(dns(kok, "NS"));
   if (nsy?.durum === 3) return yay({ t: "hata", metin: `${kok} adında kayıtlı bir alan adı bulunamadı.` });
 
@@ -146,10 +147,11 @@ export async function tara(girdi: string, yay: (o: Olay) => void): Promise<void>
       bilgiler.altyapi = [{ baslik: "Sunucu ve ağ", satir }];
       return [kontrol("altyapi", "AL-01", "IPv6 erişimi", "bilgi", 0, 0, { durum: a6 === null ? "Ölçülemedi" : a6.length ? "Var" : "Yok", etki: "Yalnızca bilgi amaçlıdır, puanı etkilemez." })];
     }),
+    ...(derin ? [modul("derin", async () => { const s = await siteSoz; return derinTara(s && s.protokol === "https:" ? s : null, kok, (m) => yaz("derin", m)); })] : []),
   ]);
 
   const sira: ModulKod[] = ["dns", "eposta", "tls", "web", "varlik", "altyapi"];
   kontroller.sort((x, y) => x.kod.localeCompare(y.kod));
   yaz("sistem", `${kontroller.length} kontrol tamamlandı`);
-  yay({ t: "rapor", rapor: { alan: kok, konak, ...notla(kontroller), zaman: new Date().toISOString(), sureMs: ms(), kontroller, varliklar: varliklar.sort((x, y) => Number(y.durum === "kopuk") - Number(x.durum === "kopuk") || x.ad.localeCompare(y.ad)), varlikNotu, bilgiler: ["altyapi", "tls", "dns", "eposta", "web", "varlik"].flatMap((m) => bilgiler[m as (typeof sira)[number]] ?? []) } });
+  yay({ t: "rapor", rapor: { alan: kok, konak, ...notla(kontroller), zaman: new Date().toISOString(), sureMs: ms(), derin, kontroller, varliklar: varliklar.sort((x, y) => Number(y.durum === "kopuk") - Number(x.durum === "kopuk") || x.ad.localeCompare(y.ad)), varlikNotu, bilgiler: ["altyapi", "tls", "dns", "eposta", "web", "varlik"].flatMap((m) => bilgiler[m as (typeof sira)[number]] ?? []) } });
 }

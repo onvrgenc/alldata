@@ -3,21 +3,23 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import Logo from "@/components/Logo";
-import { MODULLER, type Kontrol, type ModulKod, type Olay, type Rapor, type Varlik } from "@/lib/tarama/tur";
+import { DERIN_MODUL, MODULLER, type Kontrol, type ModulKod, type Olay, type OnayDurumu, type Rapor, type Varlik } from "@/lib/tarama/tur";
 
 type Sinif = "yuksek" | "orta" | "dusuk" | "gecti" | "bilgi" | "olculemedi";
 const SINIF: Record<Sinif, string> = { yuksek: "Yüksek", orta: "Orta", dusuk: "Düşük", gecti: "Geçti", bilgi: "Bilgi", olculemedi: "Ölçülemedi" };
 const SIRA: Sinif[] = ["yuksek", "orta", "dusuk", "olculemedi", "bilgi", "gecti"];
 const sinif = (k: Kontrol): Sinif => (k.sonuc === "kaldi" || k.sonuc === "uyari" ? (k.onem === "bilgi" ? "dusuk" : k.onem) : k.sonuc);
-const modulAdi = (m: ModulKod) => MODULLER.find((x) => x.kod === m)!.ad;
+const TUM = [...MODULLER, DERIN_MODUL];
+const modulAdi = (m: ModulKod) => TUM.find((x) => x.kod === m)!.ad;
 const VARLIK: Record<Varlik["durum"], string> = { acik: "Yayında", yok: "Yanıt yok", kopuk: "Kopuk kayıt", ozel: "İç ağ adresi" };
 const sn = (ms: number) => `${(ms / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`;
 
 type ModulDurum = { durum: "bekliyor" | "basladi" | "bitti"; bas: number; son: number; kontrol: number; sorun: number };
 type Satir = { m: ModulKod | "sistem"; ms: number; metin: string };
-const BOS = Object.fromEntries(MODULLER.map((m) => [m.kod, { durum: "bekliyor", bas: 0, son: 0, kontrol: 0, sorun: 0 }])) as Record<ModulKod, ModulDurum>;
+const BOS = Object.fromEntries(TUM.map((m) => [m.kod, { durum: "bekliyor", bas: 0, son: 0, kontrol: 0, sorun: 0 }])) as Record<ModulKod, ModulDurum>;
 
 export default function Tarayici() {
+  const [derin, setDerin] = useState(false), [onay, setOnay] = useState<OnayDurumu | null>(null), [bakiyor, setBakiyor] = useState(false), [yetki, setYetki] = useState(false), [suren, setSuren] = useState(MODULLER);
   const [hedef, setHedef] = useState(""), [suruyor, setSuruyor] = useState(false), [hata, setHata] = useState("");
   const [modul, setModul] = useState(BOS), [gunluk, setGunluk] = useState<Satir[]>([]), [rapor, setRapor] = useState<Rapor | null>(null), [gecen, setGecen] = useState(0);
   const log = useRef<HTMLOListElement>(null);
@@ -33,11 +35,26 @@ export default function Tarayici() {
   async function basla(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const alan = String(new FormData(e.currentTarget).get("alan") ?? "").trim();
-    if (!alan || suruyor) return;
+    if (!alan || suruyor || bakiyor) return;
+    if (!derin) return void tara(alan, false);
+    await onayla(alan);
+  }
+  async function onayla(alan: string) {
+    setBakiyor(true); setHata(""); setRapor(null); setGunluk([]); if (onay && onay.kok !== alan) setYetki(false);
+    try {
+      const y = await fetch("/yonetim/onay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alan }) });
+      if (y.status === 401) { location.reload(); return; }
+      const j = (await y.json()) as OnayDurumu & { hata?: string };
+      if (y.ok) setOnay(j); else { setOnay(null); setHata(j.hata ?? "Onay durumu alınamadı."); }
+    } catch { setHata("Onay durumu alınamadı. Yeniden deneyin."); }
+    finally { setBakiyor(false); }
+  }
+  async function tara(alan: string, derinMi: boolean) {
+    setSuren(derinMi ? TUM : MODULLER);
     setHedef(alan); setHata(""); setRapor(null); setGunluk([]); setModul(BOS); setGecen(0); setSuruyor(true);
     let bitti = false;
     try {
-      const y = await fetch("/yonetim/tara", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alan }) });
+      const y = await fetch("/yonetim/tara", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alan, derin: derinMi }) });
       if (y.status === 401) { location.reload(); return; }
       if (!y.ok || !y.body) { setHata(((await y.json().catch(() => null)) as { hata?: string } | null)?.hata ?? "Tarama başlatılamadı."); return; }
       const oku = y.body.pipeThrough(new TextDecoderStream()).getReader(); let ara = "";
@@ -52,31 +69,46 @@ export default function Tarayici() {
     finally { setSuruyor(false); }
   }
 
-  const biten = MODULLER.filter((m) => modul[m.kod].durum === "bitti").length, basladi = gunluk.length > 0;
+  const biten = suren.filter((m) => modul[m.kod].durum === "bitti").length, basladi = gunluk.length > 0;
   return (
     <>
       <section className="sc-sor">
-        <h1>Dış güvenlik taraması</h1>
-        <p>Bir alan adının internetten görünen güvenlik durumunu ölçer. Herkese açık kayıtlara ve ana sayfaya bakar, açık denemesi yapmaz.</p>
+        <h1>Güvenlik taraması</h1>
+        <p>Bir alan adının internetten görünen güvenlik durumunu ölçer. Yalnızca tespit eder, bulduğu açığı kullanmaz.</p>
         <form className="sc-form" onSubmit={basla}>
           <input name="alan" required aria-label="Alan adı" placeholder="kurum.com.tr" inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck={false} />
-          <button className="dugme" type="submit" disabled={suruyor}>{suruyor ? "Taranıyor" : "Taramayı başlatın"}</button>
+          <button className="dugme" type="submit" disabled={suruyor || bakiyor}>{suruyor ? "Taranıyor" : bakiyor ? "Bakılıyor" : derin ? "Onay durumuna bakın" : "Taramayı başlatın"}</button>
         </form>
+        <fieldset className="sc-tur" disabled={suruyor || bakiyor}><legend>Tarama türü</legend>
+          <label><input type="radio" name="tur" checked={!derin} onChange={() => { setDerin(false); setOnay(null); }} /><span><strong>Dış tarama</strong>Herkese açık bilgiler, her alan adı için</span></label>
+          <label><input type="radio" name="tur" checked={derin} onChange={() => setDerin(true)} /><span><strong>Derin tarama</strong>Açık kalmış dosyalar ve eski yazılımlar, yalnızca onaylı alan adı için</span></label>
+        </fieldset>
         <p className="yn-hata" role="alert">{hata}</p>
       </section>
 
-      {!basladi && !suruyor && (
+      {derin && onay && !suruyor && !rapor && (
+        <section className="sc-onay" aria-live="polite">
+          <h2>{onay.kok}: {onay.onayli ? "onaylı" : "onay bekliyor"}</h2>
+          {!onay.onayli && <><p>Alan adının size ait olduğunu göstermek için DNS ayarlarına şu TXT kaydını ekleyin. Kayıt genellikle birkaç dakikada görünür.</p>
+            <dl><Kopya ad="Tür" deger="TXT" /><Kopya ad="Ad" deger={onay.ad} not={`Panel alan adını kendisi ekliyorsa yalnızca _alldata-dogrulama yazın.`} /><Kopya ad="Değer" deger={onay.deger} /></dl></>}
+          {onay.onayli && <><p>DNS kaydı bulundu. Tarama yaklaşık 50 istek gönderir, parola denemez ve bulduğu açığı kullanmaz.</p>
+            <label className="sc-yetki"><input type="checkbox" checked={yetki} onChange={(e) => setYetki(e.target.checked)} /><span>Bu alan adını ve üzerinde çalıştığı sistemi taratmaya yetkiliyim.</span></label></>}
+          <div className="sc-eylem">{onay.onayli ? <button type="button" className="ana" disabled={!yetki} onClick={() => tara(onay.kok, true)}>Derin taramayı başlatın</button> : <button type="button" className="ana" disabled={bakiyor} onClick={() => onayla(onay.kok)}>{bakiyor ? "Bakılıyor" : "Kaydı kontrol edin"}</button>}</div>
+        </section>
+      )}
+
+      {!basladi && !suruyor && !onay && (
         <section className="sc-kapsam">
           <h2>Taramanın kapsamı</h2>
           <dl>{MODULLER.map((m) => <div key={m.kod}><dt>{m.ad}</dt><dd>{m.aciklama}</dd></div>)}</dl>
-          <div className="sc-kilit"><h3>Derin tarama, alan adı doğrulaması ister</h3><p>Açık bırakılmış dosyalar, açık kapılar ve bilinen zafiyetler yalnızca sahibi DNS kaydıyla onaylanan alan adlarında taranacak. Bu bölüm hazırlanıyor.</p></div>
+          <div className="sc-kilit"><h3>Derin tarama, alan adı doğrulaması ister</h3><p>Açık kalmış dosyalar, yedekler, yönetim ekranları, eski kitaplıklar ve gömülü anahtarlar yalnızca sahibi DNS kaydıyla onaylanan alan adında aranır. Kapı taraması bu sürümde yok.</p></div>
         </section>
       )}
 
       {(suruyor || (basladi && !rapor)) && (
         <section className="sc-calis" aria-label="Tarama ilerlemesi">
-          <div className="sc-cubuk"><strong>{hedef}</strong><span>{biten}/{MODULLER.length} modül, {sn(gecen)}</span><i style={{ width: `${(biten / MODULLER.length) * 100}%` }} /></div>
-          <ul className="sc-moduller">{MODULLER.map((m) => { const d = modul[m.kod]; return (
+          <div className="sc-cubuk"><strong>{hedef}</strong><span>{biten}/{suren.length} modül, {sn(gecen)}</span><i style={{ width: `${(biten / suren.length) * 100}%` }} /></div>
+          <ul className="sc-moduller">{suren.map((m) => { const d = modul[m.kod]; return (
             <li key={m.kod} data-d={d.durum} data-sorun={d.sorun ? 1 : undefined}><i className="sc-im" /><span>{m.ad}</span><span>{d.durum === "bitti" ? `${d.sorun ? `${d.sorun} bulgu` : "Temiz"}, ${sn(d.son - d.bas)}` : d.durum === "basladi" ? "Taranıyor" : "Bekliyor"}</span></li>
           ); })}</ul>
           <ol className="sc-gunluk" ref={log} tabIndex={0} aria-label="Tarama kaydı">{gunluk.map((g, i) => <li key={i}><span>{(g.ms / 1000).toFixed(2)}</span><span>{g.m}</span><span>{g.metin}</span></li>)}</ol>
@@ -85,6 +117,11 @@ export default function Tarayici() {
       {rapor && !suruyor && <Sonuc key={rapor.zaman} r={rapor} gunluk={gunluk} />}
     </>
   );
+}
+
+function Kopya({ ad, deger, not }: { ad: string; deger: string; not?: string }) {
+  const [tamam, setTamam] = useState(false);
+  return <div><dt>{ad}</dt><dd><code>{deger}</code>{not && <small>{not}</small>}</dd><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(deger); setTamam(true); setTimeout(() => setTamam(false), 1800); } catch { /* izin yoksa metin elle seçilebilir */ } }}>{tamam ? "Kopyalandı" : "Kopyalayın"}</button></div>;
 }
 
 const SEKME = ["Özet", "Bulgular", "Varlıklar", "Teknik bilgi", "Tarama kaydı"] as const;
@@ -108,10 +145,10 @@ function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
 
   return (
     <article className="sc-rapor" ref={kok}>
-      <div className="sc-kagit"><Logo /><span>AD Scanner dış güvenlik raporu</span></div>
+      <div className="sc-kagit"><Logo /><span>AD Scanner {r.derin ? "derin tarama" : "dış güvenlik"} raporu</span></div>
       <header className="sc-bas">
         <div className="sc-not" data-n={r.not}><strong>{r.not}</strong>{r.not !== "?" && <span>{r.puan}/100</span>}</div>
-        <div><h2>{r.alan}</h2><p>{new Date(r.zaman).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" })}, {r.kontroller.length} kontrol, {sn(r.sureMs)}</p>{r.kisit && <p className="sc-kisit">{r.kisit}</p>}</div>
+        <div><h2>{r.alan}</h2><p>{new Date(r.zaman).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" })}, {r.derin ? "derin tarama, " : ""}{r.kontroller.length} kontrol, {sn(r.sureMs)}</p>{r.kisit && <p className="sc-kisit">{r.kisit}</p>}</div>
         <div className="sc-eylem"><button type="button" onClick={yazdir}>PDF</button><button type="button" onClick={indir}>JSON</button></div>
       </header>
       <dl className="sc-sayim">{(["yuksek", "orta", "dusuk", "gecti", "olculemedi"] as Sinif[]).map((s) => <div key={s}><dt>{SINIF[s]}</dt><dd className={say(s) ? `o-${s}` : "o-bilgi"}>{say(s)}</dd></div>)}</dl>
@@ -119,7 +156,7 @@ function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
 
       <div className="sc-pano" role="tabpanel" aria-label="Özet" hidden={sekme !== "Özet"}>
         <section><h3>Öncelikli işler</h3>{isler.length ? <ol className="sc-is">{isler.map((k) => <li key={k.kod}><em className={`o-${sinif(k)}`}>{SINIF[sinif(k)]}</em><div><strong>{k.ad}: {k.durum}</strong><p>{k.cozum}</p></div></li>)}</ol> : <p>Düzeltilmesi gereken bir bulgu yok.</p>}</section>
-        <section><h3>Modüllere göre durum</h3><div className="sc-tablo"><table><thead><tr><th>Modül</th><th>Kontrol</th><th>Bulgu</th><th className="oran">Puan</th></tr></thead><tbody>{MODULLER.map((m) => { const l = r.kontroller.filter((k) => k.modul === m.kod), p = l.reduce((t, k) => t + k.puan, 0), t = l.reduce((x, k) => x + k.tavan, 0); return <tr key={m.kod}><td>{m.ad}</td><td>{l.length}</td><td>{l.filter((k) => k.sonuc === "kaldi" || k.sonuc === "uyari").length}</td><td className="oran">{t ? <>{p}/{t}<i><b style={{ width: `${(p / t) * 100}%` }} /></i></> : l.some((k) => k.sonuc === "olculemedi") ? "Ölçülemedi" : "Puanlanmaz"}</td></tr>; })}</tbody></table></div></section>
+        <section><h3>Modüllere göre durum</h3><div className="sc-tablo"><table><thead><tr><th>Modül</th><th>Kontrol</th><th>Bulgu</th><th className="oran">Puan</th></tr></thead><tbody>{(r.derin ? TUM : MODULLER).map((m) => { const l = r.kontroller.filter((k) => k.modul === m.kod), p = l.reduce((t, k) => t + k.puan, 0), t = l.reduce((x, k) => x + k.tavan, 0); return <tr key={m.kod}><td>{m.ad}</td><td>{l.length}</td><td>{l.filter((k) => k.sonuc === "kaldi" || k.sonuc === "uyari").length}</td><td className="oran">{t ? <>{p}/{t}<i><b style={{ width: `${(p / t) * 100}%` }} /></i></> : l.some((k) => k.sonuc === "olculemedi") ? "Ölçülemedi" : "Puanlanmaz"}</td></tr>; })}</tbody></table></div></section>
       </div>
 
       <div className="sc-pano" role="tabpanel" aria-label="Bulgular" hidden={sekme !== "Bulgular"}>
@@ -149,7 +186,7 @@ function Sonuc({ r, gunluk }: { r: Rapor; gunluk: Satir[] }) {
         <h3 className="sc-kagit">Tarama kaydı</h3>
         <div className="sc-tablo"><table><thead><tr><th>Süre</th><th>Modül</th><th>Kayıt</th></tr></thead><tbody>{gunluk.map((g, i) => <tr key={i}><td className="mono">{sn(g.ms)}</td><td>{g.m === "sistem" ? "Sistem" : modulAdi(g.m)}</td><td className="mono">{g.metin}</td></tr>)}</tbody></table></div>
       </div>
-      <footer className="sc-son"><p>Bu rapor sızma testi değildir. Yalnızca dışarıdan görülebilen ayarları değerlendirir, iyi bir not sistemin tümüyle güvenli olduğunu göstermez.</p></footer>
+      <footer className="sc-son"><p>Bu rapor sızma testi değildir. {r.derin ? "Kapı taraması ve giriş gerektiren bölümler kapsam dışıdır. İyi" : "Yalnızca dışarıdan görülebilen ayarları değerlendirir, iyi"} bir not sistemin tümüyle güvenli olduğunu göstermez.</p></footer>
     </article>
   );
 }

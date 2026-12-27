@@ -19,6 +19,12 @@ function ayar() {
 }
 export const panelHazir = () => ayar() !== null;
 
+/* Alan adına özel onay kodu. Panel parolası değişirse kodlar da değişir. */
+export function onayKodu(kok: string) {
+  const k = ayar();
+  return k ? `alldata-dogrulama=${createHmac("sha256", k).update(`alan-onayi:${kok}`).digest("hex").slice(0, 40)}` : null;
+}
+
 const imza = (k: Buffer, veri: string) => createHmac("sha256", k).update(veri).digest();
 
 export function bilgiDogru(ad: string, sifre: string) {
