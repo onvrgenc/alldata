@@ -18,6 +18,13 @@ const YOL: Record<string, string> = {
   varlik: "M4 5h16v6H4ZM4 13h16v6H4ZM7.5 8h.1M7.5 16h.1",
   rapor: "M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6",
   kullanici: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.6-4 3.8-6 8-6s7.4 2 8 6",
+  liste: "M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1",
+  tuzak: "M12 4v10a4 4 0 1 1-8 0M12 4a1.5 1.5 0 1 0 0-.1M4 14l-1.5 2.5M4 14l2.5 1.5M16 9h5M16 13h5",
+  test: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9",
+  egitim: "M12 5 2.5 9.5 12 14l9.5-4.5ZM6.5 11.5V16c1.5 1.6 3.3 2.4 5.5 2.4s4-.8 5.5-2.4v-4.5",
+  kurum: "M4 21V5l8-2v18M12 9h8v12M2.5 21h19M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2",
+  ayar: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  ara: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5",
   ok: "M5 12h14M13 6l6 6-6 6",
 };
 export default function Ikon({ ad }: { ad: string }) {
