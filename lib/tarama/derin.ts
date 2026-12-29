@@ -4,29 +4,31 @@ import { ipBul, iste, type Yanit } from "./ag";
 import { adaOzel, altAlanKontrol, derinKontrol, KISA, sirBul, YOLLAR, type AltSonuc, type DerinOlcum } from "./derinKural";
 import { baglantilar, formlar, Kuyruk, sayfaKontrol, type Gezilen } from "./sayfaKural";
 import { adrestenKitaplik, eski, kitaplik, sunucuYazilim, wpEklenti, yazilimKontrol, type Acik, type Wp, type Yazilim } from "./yazilimKural";
+import type { Kutu } from "./girisKural";
 import type { Bilgi, Kontrol, ModulKod, Sayfa, Varlik } from "./tur";
 
-/* Yalnızca DNS onayı sunucuda yeniden doğrulanan alan adında çağrılır. Yalnızca GET ve bir OPTIONS isteği gönderir;
-   form göndermez, parola denemez, veri değiştirmez, bulduğu açığı kullanmaz. */
+/* Yalnızca DNS onayı sunucuda yeniden doğrulanan alan adında çağrılır. GET ve bir OPTIONS isteği gönderir.
+   POST yalnızca kullanıcının kendi hesabıyla giriş yapmak içindir (icTara.ts); parola tahmini yapmaz, bulduğu açığı kullanmaz. */
 export type Site = { yanit: Yanit; konak: string; ip: string };
 type Yaz = (m: ModulKod, metin: string) => void;
-const OKU = 6000, SAYFA_SINIRI = 60, BETIK_SINIRI = 40, ALT_SINIR = 15;
-const basligi = (h: string) => (h.match(/<title[^>]{0,200}>([^<]{0,300})/i)?.[1] ?? "").replace(/\s+/g, " ").trim().slice(0, 100);
-const duzBaslik = (b: Yanit["basliklar"]) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : v]));
-const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function havuz<T>(l: T[], n: number, f: (x: T) => Promise<void>) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); }
+const OKU = 6000, SAYFA_SINIRI = 150, BETIK_SINIRI = 60, ALT_SINIR = 15;
+export const basligi = (h: string) => (h.match(/<title[^>]{0,200}>([^<]{0,300})/i)?.[1] ?? "").replace(/&[lr]saquo;/g, "›").replace(/&#8212;|&mdash;/g, "—").replace(/&#8211;|&ndash;/g, "–").replace(/&#0?39;|&rsquo;|&#8217;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 100);
+export const duzBaslik = (b: Yanit["basliklar"]) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : v]));
+export const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export async function havuz<T>(l: T[], n: number, f: (x: T) => Promise<void>) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); }
 
 /* Tek siteye giden bütün istekler buradan geçer: eşzamanlılık, süre ve hız sınırı ortaktır. */
 export class Istemci {
   giden = 0; engelli = 0; dur = false; private acik = 0; private sira: (() => void)[] = [];
-  constructor(private konak: string, private ip: string, private bitis: number, private iptal: () => boolean, private es = 5) {}
+  constructor(private konak: string, private ip: string, private bitis: number, private iptal: () => boolean, private es = 5, readonly cerez?: Kutu) {}
   get engel() { return this.dur || this.giden === 0 || this.engelli > this.giden * 0.6; }
   get kapali() { return this.dur || Date.now() > this.bitis || this.iptal(); }
-  async al(yol: string, ustBoy = OKU, yontem: "GET" | "OPTIONS" = "GET"): Promise<Yanit | null> {
+  async al(yol: string, ustBoy = OKU, yontem: "GET" | "OPTIONS" | "POST" = "GET", ek: { veri?: string; geldigi?: string } = {}): Promise<Yanit | null> {
     if (this.acik >= this.es) await new Promise<void>((r) => this.sira.push(r)); else this.acik++;
     try {
       if (this.kapali) return null;
-      const r = await iste("https:", this.konak, yol, this.ip, yontem === "GET", { ustBoy, yontem });
+      const r = await iste("https:", this.konak, yol, this.ip, yontem !== "OPTIONS", { ustBoy, yontem, veri: ek.veri, katiSertifika: !!this.cerez, baslik: { ...(this.cerez?.baslik() ?? {}), ...(ek.geldigi ? { Referer: `https://${this.konak}${ek.geldigi}`, Origin: `https://${this.konak}` } : {}) } });
+      this.cerez?.isle(r.basliklar["set-cookie"] ?? []);
       this.giden++;
       if ([403, 406, 429, 503].includes(r.durum)) this.engelli++;
       if (r.durum === 429) this.dur = true;
@@ -54,6 +56,8 @@ export async function gez(site: Site, ist: Istemci, yaz: Yaz): Promise<Gezi> {
     for (const [, , u] of r.govde.matchAll(/<(script|link)\b[^>]{0,1500}?\b(?:src|href)\s*=\s*["']?([^"'\s>]{1,600})/gi)) try { const x = new URL(u.replace(/&amp;/g, "&"), `https://${site.konak}${yol}`); if (!/\.(js|css)$/i.test(x.pathname) || x.protocol !== "https:" || x.port) continue; if (x.hostname === site.konak) { if (/\.js$/i.test(x.pathname) || /bootstrap/i.test(x.pathname)) betik.add(x.pathname + x.search); } else dis.add(x.href.slice(0, 300)); } catch { /* geçersiz adres */ }
   };
   k.ekle(["/"]); k.al(); isle("/", site.yanit);
+  const rb = await ist.al("/robots.txt", 60_000);
+  if (rb?.durum === 200 && !/^\s*</.test(rb.govde)) { const b = baglantilar([...rb.govde.matchAll(/^\s*(?:dis)?allow:\s*(\/[^\s*$#]{1,200})/gim)].slice(0, 100).map(([, u]) => `<a href="${u}">`).join(""), site.konak, "/"); k.ekle(b); if (b.length) yaz("kesif", `robots.txt içinde ${b.length} adres`); }
   const harita = await ist.al("/sitemap.xml", 400_000);
   if (harita?.durum === 200) { const l = [...harita.govde.matchAll(/<loc>\s*([^<\s]{1,600})/gi)].slice(0, 400).map(([, u]) => `<a href="${u}">`).join(""); const b = baglantilar(l, site.konak, "/"); k.ekle(b); yaz("kesif", `Site haritasında ${b.length} adres`); }
   let istenen = 1;

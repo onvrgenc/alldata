@@ -3,10 +3,11 @@ import { alanAdi, herkeseAcikIp } from "./adres";
 import { dns, ipBul, iste, kayit, sertifikaAdlari, tlsDene, type Yanit } from "./ag";
 import { olculemedi, dkim, dmarc, dnsKontrol, kontrol, mtaSts, notla, sayfaCoz, spf, tlsKontrol, tlsRpt, varlikKontrol, webKontrol, type Sayfa } from "./kural";
 import { altAlanTara, dosyaTara, engelNedeni, gez, gezKontrol, Istemci, yazilimTara, type Gezi } from "./derin";
-import type { Bilgi, Kontrol, ModulKod, Olay, Sayfa as GezilenSayfa, Varlik } from "./tur";
+import { etkinTara, girisAra } from "./etkin";
+import type { Bilgi, Giris, Kontrol, ModulKod, Olay, Sayfa as GezilenSayfa, Varlik } from "./tur";
 
 const DKIM = ["default", "google", "selector1", "selector2", "k1", "k2", "s1", "s2", "mail", "dkim", "smtp", "zoho", "resend", "mx", "email", "cf2024-1"];
-const VARLIK_SINIRI = 100, DERIN_BUTCE = 200_000;
+const VARLIK_SINIRI = 100, DERIN_BUTCE = 240_000;
 /* Sertifika kayıtlarında görünmeyebilen yaygın adlar; yalnızca DNS'e sorulur. */
 const YAYGIN = ["www", "mail", "webmail", "posta", "eposta", "smtp", "imap", "autodiscover", "vpn", "uzak", "remote", "portal", "intranet", "destek", "helpdesk", "api", "app", "test", "dev", "staging", "ftp", "ebys", "bim", "cdn", "panel", "giris", "sso", "ns1", "ns2", "blog"];
 const dene = <T,>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
@@ -61,7 +62,7 @@ export async function tara(girdi: string, yay: (o: Olay) => void, derin = false,
   const nsy = await dene(dns(kok, "NS"));
   if (nsy?.durum === 3) return yay({ t: "hata", metin: `${kok} adında kayıtlı bir alan adı bulunamadı.` });
 
-  const kontroller: Kontrol[] = [], bilgiler: Partial<Record<ModulKod, Bilgi[]>> = {}; let varliklar: Varlik[] = [], varlikNotu = "", sayfalar: GezilenSayfa[] = [], varlikBitti = () => {};
+  const kontroller: Kontrol[] = [], bilgiler: Partial<Record<ModulKod, Bilgi[]>> = {}; let varliklar: Varlik[] = [], varlikNotu = "", sayfalar: GezilenSayfa[] = [], girisler: Giris[] = [], varlikBitti = () => {};
   const varlikSoz = new Promise<void>((r) => { varlikBitti = r; });
   /* Bir modülün hatası diğerlerini durdurmaz. */
   const modul = async (m: ModulKod, is: () => Promise<Kontrol[]>) => {
@@ -85,7 +86,7 @@ export async function tara(girdi: string, yay: (o: Olay) => void, derin = false,
   const mxSoz = dene(kayit(kok, "MX")).then((x) => x && nokta(x.filter((y) => !/^\d+\s+\.$/.test(y))).sort((p, q) => parseInt(p) - parseInt(q)));
 
   /* Derin modüller aynı siteye tek istemci üzerinden gider; toplam yük bununla sınırlanır. */
-  const DERIN_BOS: Record<string, [string, string]> = { kesif: ["SG-00", "Site gezintisi"], dosya: ["DR-00", "Açık kalmış dosyalar"], yazilim: ["YZ-00", "Yazılım ve CVE"] };
+  const DERIN_BOS: Record<string, [string, string]> = { kesif: ["SG-00", "Site gezintisi"], dosya: ["DR-00", "Açık kalmış dosyalar"], yazilim: ["YZ-00", "Yazılım ve CVE"], etkin: ["ET-00", "Etkin testler"] };
   function derinModuller() {
     const bitis = Date.now() + DERIN_BUTCE;
     const hazir = siteSoz.then((s) => {
@@ -94,9 +95,10 @@ export async function tara(girdi: string, yay: (o: Olay) => void, derin = false,
       return { neden, is: site && !neden ? { site, ist: new Istemci(site.konak, site.ip, bitis, iptal) } : null };
     });
     const geziSoz: Promise<Gezi | null> = hazir.then(({ is }) => (is ? gez(is.site, is.ist, yaz) : null)).catch(() => null);
-    const kos = (m: "kesif" | "dosya" | "yazilim", f: (site: Site, ist: Istemci) => Promise<Kontrol[]>) => modul(m, async () => { const { is, neden } = await hazir; return is ? f(is.site, is.ist) : [olculemedi(m, ...DERIN_BOS[m], neden!)]; });
+    const kos = (m: "kesif" | "dosya" | "yazilim" | "etkin", f: (site: Site, ist: Istemci) => Promise<Kontrol[]>) => modul(m, async () => { const { is, neden } = await hazir; return is ? f(is.site, is.ist) : [olculemedi(m, ...DERIN_BOS[m], neden!)]; });
     return [
       kos("kesif", async (site, ist) => { const g = await geziSoz; if (!g) return [olculemedi("kesif", ...DERIN_BOS.kesif, "Sayfalar gezilemedi")]; const r = gezKontrol(g, site, ist); sayfalar = r.sayfa; return r.kontrol; }),
+      kos("etkin", async (site, ist) => { const g = await geziSoz; if (!g) return [olculemedi("etkin", ...DERIN_BOS.etkin, "Sayfalar gezilemedi")]; const e = (x: string) => yaz("etkin", x); girisler = await girisAra(site.konak, ist, g, e); return etkinTara(site.konak, ist, g, e); }),
       kos("dosya", (site, ist) => dosyaTara(site, ist, geziSoz, yaz)),
       kos("yazilim", async (site, ist) => { const r = await yazilimTara(site, ist, geziSoz, yaz); bilgiler.yazilim = r.bilgi; return r.kontrol; }),
       modul("altalan", async () => { const s = await siteSoz; await varlikSoz; const r = await altAlanTara(varliklar, kok, s?.konak ?? kok, bitis, iptal, yaz); bilgiler.altalan = r.bilgi; return r.kontrol; }),
@@ -174,5 +176,5 @@ export async function tara(girdi: string, yay: (o: Olay) => void, derin = false,
   const sira: ModulKod[] = ["altyapi", "yazilim", "altalan", "tls", "dns", "eposta", "web", "varlik"];
   kontroller.sort((x, y) => x.kod.localeCompare(y.kod));
   yaz("sistem", `${kontroller.length} kontrol tamamlandı`);
-  yay({ t: "rapor", rapor: { alan: kok, konak, ...notla(kontroller), zaman: new Date().toISOString(), sureMs: ms(), derin, kontroller, varliklar: varliklar.sort((x, y) => Number(y.durum === "kopuk") - Number(x.durum === "kopuk") || x.ad.localeCompare(y.ad)), varlikNotu, sayfalar, bilgiler: sira.flatMap((m) => bilgiler[m] ?? []) } });
+  yay({ t: "rapor", rapor: { alan: kok, konak, ...notla(kontroller), zaman: new Date().toISOString(), sureMs: ms(), derin, kontroller, varliklar: varliklar.sort((x, y) => Number(y.durum === "kopuk") - Number(x.durum === "kopuk") || x.ad.localeCompare(y.ad)), varlikNotu, sayfalar, girisler, bilgiler: sira.flatMap((m) => bilgiler[m] ?? []) } });
 }

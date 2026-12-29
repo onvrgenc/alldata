@@ -465,3 +465,9 @@ button { font: inherit; color: inherit; }
 @media print { .sc-onay { display: none; } }
 
 .sc-kapsam .sc-kilit dl { margin: 12px -22px -20px; } @media (min-width: 561px) { .sc-kapsam .sc-kilit dl { grid-template-columns: 1fr 1fr; } }
+
+/* Oturumla tarama */
+.sc-ic { border-color: var(--kobalt); } .sc-ic form { display: grid; gap: 18px; margin-top: 18px; max-width: 720px; } .sc-ic fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 0; } .sc-ic legend, .sc-alan { font-weight: 600; } .sc-ic legend { padding: 0; margin-bottom: 4px; } .sc-ic fieldset label { display: flex; gap: 12px; padding: 7px 0; cursor: pointer; } .sc-ic input[type="radio"] { width: 18px; height: 18px; margin: 4px 0 0; flex: none; accent-color: var(--kobalt); } .sc-ic fieldset strong { margin-left: 10px; font-weight: 600; } .sc-ic small { display: block; font-weight: 400; color: var(--metin-2); font-size: .94rem; }
+.sc-ic input:not([type="radio"]), .sc-ic textarea { width: 100%; font: 400 1rem/1.4 var(--mono); padding: 12px 14px; border: 1px solid #a9b6cf; border-radius: 6px; background: #fff; color: var(--metin); } .sc-ic textarea { resize: vertical; } .sc-alan { display: grid; gap: 6px; } .sc-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .sc-ic form > p { margin: 0; } .sc-ic form > .yn-hata { color: var(--kirmizi); } .sc-ic .sc-eylem { margin-top: 0; }
+.sc-ic-ac { margin-top: 26px; color: var(--metin-2); } .sc-ic-ac button { background: none; border: 0; padding: 8px 4px; color: var(--kobalt); font-weight: 600; cursor: pointer; } .sc-ic-et { display: inline-block; margin-left: 10px; color: var(--kobalt); font: 500 .9rem "IBM Plex Sans Variable", sans-serif; }
+@media (max-width: 560px) { .sc-iki { grid-template-columns: 1fr; } } @media print { .sc-ic-ac { display: none; } }

@@ -35,20 +35,20 @@ export async function ipBul(konak: string): Promise<string | null> {
 }
 
 const ilk = (x: string | string[] | undefined) => (Array.isArray(x) ? x[0] : x);
-export function iste(protokol: "http:" | "https:", konak: string, yol: string, ip: string, govdeOku = false, ek: { yontem?: "GET" | "OPTIONS"; ustBoy?: number } = {}): Promise<Yanit> {
+export function iste(protokol: "http:" | "https:", konak: string, yol: string, ip: string, govdeOku = false, ek: { yontem?: "GET" | "OPTIONS" | "POST"; ustBoy?: number; baslik?: Record<string, string>; veri?: string; katiSertifika?: boolean } = {}): Promise<Yanit> {
   const ustBoy = ek.ustBoy ?? GOVDE;
   return new Promise((tamam, hata) => {
     const guvenli = protokol === "https:";
     const secenek: https.RequestOptions = {
       host: konak, port: ORTAK_KAPI[protokol], path: yol, method: ek.yontem ?? "GET", agent: false, timeout: SURE,
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; AllData-Scanner/1.0; +https://alldata.com.tr)", Accept: "text/html,*/*;q=0.8", "Accept-Language": "tr,en;q=0.5", "Accept-Encoding": "identity" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; AllData-Scanner/1.0; +https://alldata.com.tr)", Accept: "text/html,*/*;q=0.8", "Accept-Language": "tr,en;q=0.5", "Accept-Encoding": "identity", ...ek.baslik, ...(ek.veri === undefined ? {} : { "Content-Type": "application/x-www-form-urlencoded", "Content-Length": String(Buffer.byteLength(ek.veri)) }) },
       lookup: (_ad, o, geri) => {
         const aile = net.isIP(ip);
         if (o.all) (geri as unknown as (e: null, a: { address: string; family: number }[]) => void)(null, [{ address: ip, family: aile }]);
         else (geri as (e: null, a: string, f: number) => void)(null, ip, aile);
       },
-      /* Sertifika hatalı olsa da bağlanırız; amaç hatayı raporlamak. */
-      ...(guvenli ? { servername: konak, rejectUnauthorized: false } : {}),
+      /* Sertifika hatalı olsa da bağlanırız; amaç hatayı raporlamak. Giriş bilgisi veya oturum çerezi taşıyan isteklerde sertifika geçerli olmak zorundadır. */
+      ...(guvenli ? { servername: konak, rejectUnauthorized: ek.katiSertifika === true } : {}),
     };
     let bitti = false;
     const i = (guvenli ? https : http).request(secenek, (y) => {
@@ -67,7 +67,7 @@ export function iste(protokol: "http:" | "https:", konak: string, yol: string, i
     i.on("close", () => clearTimeout(bekci));
     i.on("timeout", () => i.destroy(new Error("Zaman aşımı")));
     i.on("error", hata);
-    i.end();
+    i.end(ek.veri);
   });
 }
 

@@ -7,13 +7,13 @@ export type Gezilen = { yol: string; durum: number; baslik: string; html: string
 const TEHLIKE = /(log-?out|sign-?out|cikis|oturum-?kapat|delete|remove|destroy|[/=_-]sil([/=_&?.-]|$)|unsubscribe|iptal|add-to-cart|sepete|action=|confirm|onayla|vote|oyla|download|indir)/i;
 const DOSYA = /\.(jpe?g|png|gif|webp|avif|svg|ico|pdf|docx?|xlsx?|pptx?|zip|rar|7z|gz|mp[34]|webm|woff2?|ttf|css|js|json|xml|rss|exe|apk|dmg)$/i;
 
+export const tehlikeli = (yol: string) => { let t = yol; try { t = decodeURIComponent(yol); } catch { /* bozuk kodlama */ } return TEHLIKE.test(t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i")); };
 export function baglantilar(html: string, konak: string, yol: string): string[] {
   const r = new Set<string>();
   for (const [, u] of html.matchAll(/<a\b[^>]{0,1500}?\bhref\s*=\s*["']?([^"'\s>]{1,800})/gi)) {
-    let x: URL; try { x = new URL(u.replace(/&amp;/g, "&"), `https://${konak}${yol}`); } catch { continue; }
+    let x: URL; try { x = new URL(u.replace(/&(amp|#0?38|#x26);/gi, "&"), `https://${konak}${yol}`); } catch { continue; }
     if (!/^https?:$/.test(x.protocol) || x.hostname !== konak || x.port || x.username) continue;
-    let tam = x.pathname + x.search; try { tam = decodeURIComponent(tam); } catch { /* bozuk kodlama */ }
-    if (TEHLIKE.test(tam.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i")) || DOSYA.test(x.pathname)) continue;
+    if (tehlikeli(x.pathname + x.search) || DOSYA.test(x.pathname)) continue;
     r.add(x.pathname + x.search);
   }
   return [...r];
@@ -27,12 +27,12 @@ export class Kuyruk {
 }
 
 /* Açılış ve kapanış etiketi arasını doğrusal sürede ayırır; bozuk HTML geri izlemeye yol açmaz. */
-function bloklar(html: string, ac: string, kapa: string, sinir = 200): { bas: number; son: number; ic: string }[] {
+export function bloklar(html: string, ac: string, kapa: string, sinir = 200): { bas: number; son: number; ic: string }[] {
   const k = html.toLowerCase(), r: { bas: number; son: number; ic: string }[] = []; let i = 0;
   while (r.length < sinir) { const b = k.indexOf(ac, i); if (b < 0) break; const s = k.indexOf(kapa, b + ac.length); if (s < 0) break; r.push({ bas: b, son: s + kapa.length, ic: html.slice(b + ac.length, s) }); i = s + kapa.length; }
   return r;
 }
-const betiksiz = (html: string) => { let r = "", i = 0; for (const b of bloklar(html, "<script", "</script>", 2000)) { r += html.slice(i, b.bas) + " "; i = b.son; } return r + html.slice(i); };
+export const betiksiz = (html: string) => { let r = "", i = 0; for (const b of bloklar(html, "<script", "</script>", 2000)) { r += html.slice(i, b.bas) + " "; i = b.son; } return r + html.slice(i); };
 
 export type Form = { yontem: string; hedef: string; parola: boolean; dosya: boolean; belirtec: boolean };
 export function formlar(html: string, konak: string, yol: string): Form[] {
