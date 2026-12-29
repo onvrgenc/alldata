@@ -1,0 +1,5 @@
+# AllData guvenlik bildirimleri / security reports
+Contact: mailto:info@alldata.com.tr
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://alldata.com.tr/.well-known/security.txt
