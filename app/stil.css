@@ -471,3 +471,13 @@ button { font: inherit; color: inherit; }
 .sc-ic input:not([type="radio"]), .sc-ic textarea { width: 100%; font: 400 1rem/1.4 var(--mono); padding: 12px 14px; border: 1px solid #a9b6cf; border-radius: 6px; background: #fff; color: var(--metin); } .sc-ic textarea { resize: vertical; } .sc-alan { display: grid; gap: 6px; } .sc-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .sc-ic form > p { margin: 0; } .sc-ic form > .yn-hata { color: var(--kirmizi); } .sc-ic .sc-eylem { margin-top: 0; }
 .sc-ic-ac { margin-top: 26px; color: var(--metin-2); } .sc-ic-ac button { background: none; border: 0; padding: 8px 4px; color: var(--kobalt); font-weight: 600; cursor: pointer; } .sc-ic-et { display: inline-block; margin-left: 10px; color: var(--kobalt); font: 500 .9rem "IBM Plex Sans Variable", sans-serif; }
 @media (max-width: 560px) { .sc-iki { grid-template-columns: 1fr; } } @media print { .sc-ic-ac { display: none; } }
+
+/* Açılır menüler: arka plan sahneleri ve ürün resimleri */
+.mega { overflow: hidden; } .mega > .kap { position: relative; z-index: 1; } .menu-zemin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: zemin-gel .6s ease-out; } @keyframes zemin-gel { from { opacity: 0 } }
+.mega:not(.mega-urunler)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--gece) 34%, rgb(6 13 31 / .8) 52%, rgb(6 13 31 / 0) 74%); pointer-events: none; }
+.minik { width: 96px; height: 60px; flex: none; border-radius: 6px; overflow: hidden; background: #0f1f42; border: 1px solid rgb(150 180 255 / .22); transition: border-color .15s; } .minik img, .minik svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mega-grup a { align-items: center; } a:hover > .minik, a[aria-current] > .minik { border-color: #6f9bff; }
+.mega-urunler .mega-grup a:not(:hover):not([aria-current]) { background: rgb(6 13 31 / .55); } .mega-urunler .mega-grup a + a { margin-top: 6px; } .mega-urunler .mega-alt { background: linear-gradient(90deg, rgb(6 13 31 / .7), rgb(6 13 31 / .7)); margin-inline: 0; padding-bottom: 6px; }
+@media (max-width: 1180px) and (min-width: 861px) { .minik { width: 68px; height: 43px; } .mega-gruplar { gap: 10px; } .mega-grup a { padding: 9px 8px; } }
+@media (max-width: 860px) { .mobil-zemin { position: sticky; top: 0; height: 0; margin: 0 -20px; z-index: 0; } .mobil-zemin .menu-zemin { inset: -6px 0 auto; height: calc(100dvh - 63px); opacity: .6; } .mobil > :not(.mobil-zemin) { position: relative; z-index: 1; } .mobil .mega-grup a { padding: 8px 0; } .mobil .mega-urunler .mega-grup a { background: none; } }
+.mega .mega-hepsi { align-self: end; border-left: 0; border-radius: 8px; padding: 16px 20px; background: rgb(6 13 31 / .8); }

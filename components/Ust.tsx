@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,8 +8,11 @@ import { COZUMLER } from "@/lib/cozumler";
 import { HIZMETLER } from "@/lib/hizmetler";
 import { HAKKIMIZDA } from "@/lib/hakkimizda";
 import { GRUPLAR, URUNLER } from "@/lib/urunler";
-import Ikon from "./Ikon";
 import Logo from "./Logo";
+import Minik from "./Minik";
+
+/* Noktalar yalnızca menü açılınca yüklenir. */
+const MenuZemin = dynamic(() => import("./MenuZemin"), { ssr: false });
 
 const DUZ: [string, string][] = [["/egitim", "Eğitim"], ["/yol-haritasi", "Yol haritası"]];
 
@@ -34,7 +38,7 @@ export default function Ust() {
     <div key={g.kod} className="mega-grup">
       <p>{g.ad}</p>
       {URUNLER.filter((u) => u.grup === g.kod).map((u) => (
-        <Link key={u.slug} href={`/urunler/${u.slug}`} onClick={kapat} {...simdi(`/urunler/${u.slug}`)}><Ikon ad={u.ikon} /><span><strong>{u.ad}</strong>{u.tur}</span></Link>
+        <Link key={u.slug} href={`/urunler/${u.slug}`} onClick={kapat} {...simdi(`/urunler/${u.slug}`)}><Minik slug={u.slug} /><span><strong>{u.ad}</strong>{u.tur}</span></Link>
       ))}
     </div>
   ));
@@ -63,12 +67,13 @@ export default function Ust() {
         <button type="button" className="mobil-ac" aria-expanded={acik === "mobil"} aria-label={acik === "mobil" ? "Menüyü kapat" : "Menüyü aç"} onClick={degis("mobil")}><i /><i /></button>
         </div>
 
-        {acik === "urunler" && <div className="mega mega-urunler"><div className="kap"><div className="mega-gruplar">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-alt"><strong>Bütün ürünleri birlikte görün</strong><span>AD, AllData&apos;nın kısaltmasıdır</span></Link></div></div>}
-        {acik === "cozumler" && <div className="mega"><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Hedefinize göre başlangıç noktası</span></Link></div></div>}
-        {acik === "hizmetler" && <div className="mega"><div className="kap"><div className="mega-duz">{hizmetler}</div><Link href="/hizmetler" onClick={kapat} className="mega-hepsi"><strong>Güvenlik değerlendirme hizmetleri</strong><span>Kapsam, süreç ve örnek rapor</span></Link></div></div>}
-        {acik === "hakkimizda" && <div className="mega"><div className="kap"><div className="mega-duz">{hakkimizda}<Link href="/sorular" onClick={kapat} {...simdi("/sorular")}><strong>Sık sorulanlar</strong><span>Kısa yanıtlar</span></Link></div><Link href="/iletisim" onClick={kapat} className="mega-hepsi"><strong>İletişim</strong><span>info@alldata.com.tr</span></Link></div></div>}
+        {acik === "urunler" && <div className="mega mega-urunler"><MenuZemin sahne="dunya" /><div className="kap"><div className="mega-gruplar">{urunler}</div><Link href="/urunler" onClick={kapat} className="mega-alt"><strong>Bütün ürünleri birlikte görün</strong><span>AD, AllData&apos;nın kısaltmasıdır</span></Link></div></div>}
+        {acik === "cozumler" && <div className="mega"><MenuZemin sahne="harita" /><div className="kap"><div className="mega-duz">{cozumler}</div><Link href="/cozumler" onClick={kapat} className="mega-hepsi"><strong>Bütün çözümler</strong><span>Hedefinize göre başlangıç noktası</span></Link></div></div>}
+        {acik === "hizmetler" && <div className="mega"><MenuZemin sahne="radar" /><div className="kap"><div className="mega-duz">{hizmetler}</div><Link href="/hizmetler" onClick={kapat} className="mega-hepsi"><strong>Güvenlik değerlendirme hizmetleri</strong><span>Kapsam, süreç ve örnek rapor</span></Link></div></div>}
+        {acik === "hakkimizda" && <div className="mega"><MenuZemin sahne="turkiye" /><div className="kap"><div className="mega-duz">{hakkimizda}<Link href="/sorular" onClick={kapat} {...simdi("/sorular")}><strong>Sık sorulanlar</strong><span>Kısa yanıtlar</span></Link></div><Link href="/iletisim" onClick={kapat} className="mega-hepsi"><strong>İletişim</strong><span>info@alldata.com.tr</span></Link></div></div>}
         {acik === "mobil" && (
           <nav aria-label="Mobil menü" className="mobil">
+            <div className="mobil-zemin"><MenuZemin sahne="dunya" /></div>
             <details open><summary>Ürünler</summary><div>{urunler}<Link href="/urunler" onClick={kapat} className="hepsi">Bütün ürünler</Link></div></details>
             <details><summary>Çözümler</summary><div className="mobil-duz">{cozumler}<Link href="/cozumler" onClick={kapat} className="hepsi">Bütün çözümler</Link></div></details>
             <details><summary>Hizmetler</summary><div className="mobil-duz"><Link href="/hizmetler" onClick={kapat} className="hepsi">Genel bakış</Link>{hizmetler}</div></details>
