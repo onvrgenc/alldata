@@ -5,8 +5,8 @@ import { KARA, N } from "@/lib/dunya-verisi";
 import { TR, TR_SATIR, TR_SUTUN } from "@/lib/turkiye-verisi";
 
 /* Açılır menülerin arka planı. Ana sayfadaki dünyayla aynı noktalardan çizilir; her menünün kendi sahnesi vardır:
-   ürünler dönen dünya ufku, çözümler dünya haritası, hizmetler tarama ışını, hakkımızda Türkiye. */
-export type Sahne = "dunya" | "harita" | "radar" | "turkiye";
+   ürünler dönen dünya ufku, çözümler dünya haritası, hizmetler tarama ışını, kaynaklar aşamalı yol, kurumsal Türkiye. */
+export type Sahne = "dunya" | "harita" | "radar" | "yol" | "turkiye";
 const RAD = Math.PI / 180, ALTIN = 137.50776405;
 const enBoy = (i: number, n: number): [number, number] => { let lon = (i * ALTIN) % 360; if (lon > 180) lon -= 360; return [Math.asin(1 - (2 * (i + 0.5)) / n) / RAD, lon]; };
 const rast = (n: number) => { const s = Math.sin(n * 91.7 + 11.3) * 43758.5453; return s - Math.floor(s); };
@@ -35,7 +35,7 @@ function hazirla(s: Sahne): Ciz {
     const l = karalar().map(([la, lo]) => { const c = Math.cos(la * RAD); return [c * Math.sin(lo * RAD), Math.sin(la * RAD), c * Math.cos(lo * RAD), rast(la * 7 + lo)]; });
     const cf = Math.cos(24 * RAD), sf = Math.sin(24 * RAD);
     return (x, W, H, t) => {
-      const dar = W < 700, R = dar ? W * 0.95 : Math.max(W * 0.5, H * 1.25), cx = W * 0.5, cy = dar ? H - R * 0.12 + R * 0.5 : H * 0.3 + R, a = (20 + t * 3.2) * RAD, ca = Math.cos(a), sa = Math.sin(a);
+      const dar = W < 700, R = dar ? W * 0.95 : Math.max(W * 0.4, H * 1.1), cx = W * (dar ? 0.5 : 0.76), cy = dar ? H - R * 0.12 + R * 0.5 : H * 0.42 + R, a = (20 + t * 3.2) * RAD, ca = Math.cos(a), sa = Math.sin(a);
       const g = x.createRadialGradient(cx, cy, R * 0.86, cx, cy, R * 1.12); g.addColorStop(0, "rgb(31 92 255 / 0)"); g.addColorStop(0.52, "rgb(48 108 255 / .3)"); g.addColorStop(1, "rgb(31 92 255 / 0)");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.fillStyle = "#091531"; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); x.strokeStyle = "rgb(120 165 255 / .5)"; x.lineWidth = 1.3; x.stroke();
@@ -69,6 +69,13 @@ function hazirla(s: Sahne): Ciz {
     }
     x.globalAlpha = 1; const g = x.createLinearGradient(cx, cy, cx + R * Math.cos(a0), cy + R * Math.sin(a0)); g.addColorStop(0, "rgb(143 177 255 / .9)"); g.addColorStop(1, "rgb(143 177 255 / 0)");
     x.strokeStyle = g; x.lineWidth = 1.6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + R * Math.cos(a0), cy + R * Math.sin(a0)); x.stroke();
+  };
+  if (s === "yol") return (x, W, H, t) => {
+    /* Sağa doğru yükselen aşamalar: geçilenler dolu, sıradaki yanıp söner */
+    const yer = (u: number): [number, number] => [W * (0.6 + 0.4 * u), H * (0.82 - 0.62 * u + 0.13 * Math.sin(u * 9))], n = 240, on = (t / 7) % 1.15;
+    for (let i = 0; i < n * 5; i++) { const u = (i % n) / n, [a, b] = yer(u), k = Math.floor(i / n) - 2, sac = rast(i) - 0.5, y = b + k * 15 + sac * 10, iz = Math.max(0, 1 - Math.abs(on - u) * 7); x.globalAlpha = (k ? 0.22 : 0.6) + 0.5 * iz; x.fillStyle = iz > 0.25 ? "#a9c3ff" : "#4467b8"; x.fillRect(a, k ? y : b, k ? 1.8 : 2.4, k ? 1.8 : 2.4); }
+    x.globalAlpha = 1;
+    [0.14, 0.38, 0.62, 0.86].forEach((u, i) => { const [a, b] = yer(u); if (i === 1) return merkez(x, a, b, t); x.fillStyle = i ? "#0c1730" : "#6f9bff"; x.strokeStyle = "#6f9bff"; x.lineWidth = 2; x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); x.stroke(); });
   };
   const bit = Uint8Array.from(atob(TR), (c) => c.charCodeAt(0)), l: [number, number][] = []; for (let i = 0; i < TR_SUTUN * TR_SATIR; i++) if (bit[i >> 3] & (1 << (i & 7))) l.push([42.3 - ((Math.floor(i / TR_SUTUN) + 0.5) * 6.6) / TR_SATIR, 25.8 + (((i % TR_SUTUN) + 0.5) * 19.2) / TR_SUTUN]);
   return (x, W, H, t) => {

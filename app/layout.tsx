@@ -3,6 +3,7 @@ import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource/ibm-plex-mono/latin-ext-400.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./stil.css";
+import "./menu.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alldata.com.tr"),
