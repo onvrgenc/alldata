@@ -1,5 +1,8 @@
 import { A } from "./a.ts";
 import { B } from "./b.ts";
+import { EK1, type Ek } from "./ek1.ts";
+import { DERIN } from "./derin.ts";
+import { EK2 } from "./ek2.ts";
 import type { KonuKod, Madde } from "./tur.ts";
 export type { KonuKod, Madde } from "./tur.ts";
 
@@ -19,6 +22,8 @@ export const KONULAR: { kod: KonuKod; ad: string; ikon: string; metin: string }[
 export const MADDELER: Madde[] = [...A, ...B].sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
 const HARITA = new Map(MADDELER.map((x) => [x.slug, x]));
 export const madde = (slug: string) => HARITA.get(slug);
+export { DERIN };
+export const ek = (slug: string): Ek => EK1[slug] ?? EK2[slug];
 export const konu = (kod: string) => KONULAR.find((k) => k.kod === kod);
 export const konuMaddeleri = (kod: string) => MADDELER.filter((x) => x.konu === kod);
 

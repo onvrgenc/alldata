@@ -9,7 +9,7 @@ import { URUNLER } from "@/lib/urunler";
 /* Panel tanıtımı arama motorlarına kapalı olduğu için burada yok. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const yollar = [
-    "", "/urunler", "/cozumler", "/hizmetler", "/egitim", "/bilgi-bankasi", "/yol-haritasi", "/sorular", "/iletisim",
+    "", "/urunler", "/cozumler", "/hizmetler", "/egitim", "/bilgi-bankasi", "/bilgi-bankasi/sozluk", "/yol-haritasi", "/sorular", "/iletisim",
     ...HAKKIMIZDA.map((h) => h.yol),
     ...URUNLER.map((u) => `/urunler/${u.slug}`),
     ...COZUMLER.map((c) => `/cozumler/${c.slug}`),

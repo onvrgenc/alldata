@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
 import Minik from "@/components/Minik";
 import Ust from "@/components/Ust";
-import { konu, konuMaddeleri, madde, MADDELER } from "@/lib/bilgi";
+import { DERIN, ek, konu, konuMaddeleri, madde, MADDELER } from "@/lib/bilgi";
 import { URUNLER } from "@/lib/urunler";
 import "../bilgi.css";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> { const
 
 export default async function MaddeSayfasi({ params }: P) {
   const x = madde((await params).slug); if (!x) notFound();
-  const k = konu(x.konu)!, i = MADDELER.indexOf(x), once = MADDELER[i - 1], sonra = MADDELER[i + 1], olay = x.konu === "olay", urun = URUNLER.filter((u) => x.urun.includes(u.slug));
+  const [ornek, yanlis, dogru, s1, y1, s2, y2] = ek(x.slug), k = konu(x.konu)!, dr = DERIN[x.slug], Liste = dr?.sira ? "ol" : "ul", i = MADDELER.indexOf(x), once = MADDELER[i - 1], sonra = MADDELER[i + 1], olay = x.konu === "olay", urun = URUNLER.filter((u) => x.urun.includes(u.slug));
   /* Madde ilgililerin en az birinde geçmese bile, onu gösteren maddeler de bağlı sayılır. */
   const bagli = [...new Set([...x.ilgili, ...MADDELER.filter((y) => y.ilgili.includes(x.slug)).map((y) => y.slug)])].slice(0, 8).map((s) => madde(s)!);
   const ld = { "@context": "https://schema.org", "@type": "DefinedTerm", name: x.ad, alternateName: x.en, description: x.tanim, inLanguage: "tr", url: `https://alldata.com.tr/bilgi-bankasi/${x.slug}`, inDefinedTermSet: "https://alldata.com.tr/bilgi-bankasi" };
@@ -32,8 +32,12 @@ export default async function MaddeSayfasi({ params }: P) {
           <div className="kap bb-madde">
             <div className="bb-metin">
               <section><h2>{olay ? "Ne oldu?" : x.konu === "mevzuat" && !["usom", "kritik-altyapi", "veri-ihlali"].includes(x.slug) ? "Ne düzenler?" : "Nasıl işler?"}</h2><p>{x.nasil}</p></section>
+              {dr && <section><h2>{dr.baslik}</h2><Liste className="bb-derin">{dr.satir.map(([a, m]) => <li key={a}><h3>{a}</h3><p>{m}</p></li>)}</Liste></section>}
+              <section className={olay ? undefined : "bb-ornek"}><h2>{olay ? "Neyi değiştirdi?" : "Bir örnek"}</h2><p>{ornek}</p></section>
               {x.anla.length > 0 && <section><h2>{x.konu === "saldiri" || x.konu === "zararli" ? "Belirtileri" : "Dikkat edilecek işaretler"}</h2><ul className="bb-isaret">{x.anla.map((a) => <li key={a}>{a}</li>)}</ul></section>}
               <section><h2>{olay ? "Çıkarılacak dersler" : "Ne yapılmalı?"}</h2><ul className="bb-yap">{x.korun.map((a) => <li key={a}>{a}</li>)}</ul></section>
+              <section><h2>Doğru bilinen yanlış</h2><dl className="bb-yanlis"><div><dt>Sanılan</dt><dd>{yanlis}</dd></div><div><dt>Gerçek</dt><dd>{dogru}</dd></div></dl></section>
+              <section><h2>Sık sorulanlar</h2>{[[s1, y1], [s2, y2]].map(([s, y]) => <div key={s} className="bb-soru"><h3>{s}</h3><p>{y}</p></div>)}</section>
               {x.kaynak && <section><h2>Kaynaklar</h2><ul className="bb-kaynak">{x.kaynak.map(([a, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{a}</a></li>)}</ul></section>}
               {x.konu === "mevzuat" && <p className="bb-not">Bu madde genel bilgilendirme içindir, hukuki görüş değildir. Mevzuat değişebilir, karar vermeden önce resmî metni kontrol edin.</p>}
             </div>
