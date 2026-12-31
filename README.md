@@ -44,3 +44,5 @@ Derin tarama site gezintisi, açık dosya, yazılım/CVE ve alt alan modüllerin
 `public/.well-known/security.txt` dosyasının süresi 1 Aralık 2027'de dolar, öncesinde yenilenmeli.
 
 `/yonetim` altındaki AD Center ekranları örnek veriyle çalışır (`lib/center.ts`), yalnızca AD Scanner gerçektir.
+
+Bilgi bankası maddeleri `lib/bilgi/a.ts` ve `lib/bilgi/b.ts` dosyalarındadır. Yeni madde eklenince dizin, ağ, konu sayfası ve site haritası kendiliğinden güncellenir.

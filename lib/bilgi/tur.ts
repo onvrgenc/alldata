@@ -1,0 +1,4 @@
+export type KonuKod = "temel" | "saldiri" | "zararli" | "web" | "ag" | "kimlik" | "sifreleme" | "izleme" | "test" | "mevzuat" | "olay";
+/* anla: nasıl fark edilir, korun: ne yapılır. "olay" maddelerinde korun, çıkarılan ders anlamına gelir. */
+export type Madde = { slug: string; ad: string; konu: KonuKod; en: string; tanim: string; nasil: string; anla: string[]; korun: string[]; ilgili: string[]; urun: string[]; kaynak?: [ad: string, adres: string][] };
+export const m = (slug: string, ad: string, konu: KonuKod, en: string, tanim: string, nasil: string, anla: string[], korun: string[], ilgili: string, urun = "", kaynak?: [string, string][]): Madde => ({ slug, ad, konu, en, tanim, nasil, anla, korun, ilgili: ilgili.split(" ").filter(Boolean), urun: urun.split(" ").filter(Boolean).map((u) => `ad-${u}`), kaynak });
