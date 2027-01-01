@@ -442,3 +442,4 @@ button { font: inherit; color: inherit; }
 
 /* Açılır menüler: arka plan sahneleri ve ürün resimleri */
 .minik { width: 96px; height: 60px; flex: none; border-radius: 6px; overflow: hidden; background: #0f1f42; border: 1px solid rgb(150 180 255 / .22); transition: border-color .15s; } .minik img, .minik svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.yn-acik { margin: -12px 0 20px; } .yn-geri { background: none; border: 0; padding: 8px 0; font: inherit; color: var(--kobalt); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; justify-self: start; } .yn-kutu input[readonly] { background: var(--buz); }

@@ -126,7 +126,7 @@ fun AnaEkran(jeton: String, ornek: Gorunum?, sekme: Int, sec: (Int) -> Unit, kas
                 if (hata.isNotEmpty()) Text(hata, Modifier.fillMaxWidth().background(Color(0xFFFDECE9)).padding(20.dp, 12.dp), color = Renk.kirmizi, style = MaterialTheme.typography.bodyMedium)
                 val g = v
                 when {
-                    sekme == 3 -> Ayarlar(kasa, g?.kurallar.orEmpty(), kilitKurulu, { k, e -> yap { Api.kural(jeton, k, e) } }, cik)
+                    sekme == 3 -> Ayarlar(kasa, g?.kim, g?.kurallar.orEmpty(), kilitKurulu, { k, e -> yap { Api.kural(jeton, k, e) } }, cik)
                     g == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { if (bekle) CircularProgressIndicator() else OutlinedButton({ kapsam.launch { oku() } }) { Text("Yeniden deneyin") } }
                     sekme == 0 -> Ozet(g, gun, { gun = it }, { sec(1) }) { acik = it }
                     sekme == 1 -> Uyarilar(g.uyarilar) { acik = it }
@@ -136,7 +136,7 @@ fun AnaEkran(jeton: String, ornek: Gorunum?, sekme: Int, sec: (Int) -> Unit, kas
         }
     }
     val u = v?.uyarilar?.find { it.id == acik }
-    if (u != null) UyariSayfasi(u, jeton.takeIf { ornek == null }, { acik = null }) { d -> yap { Api.durum(jeton, u.id, d) } }
+    if (u != null) UyariSayfasi(u, v?.kim?.uyari == true, jeton.takeIf { ornek == null }, { acik = null }) { d -> yap { Api.durum(jeton, u.id, d) } }
 }
 
 @Composable private fun Baslik(s: String) = Text(s, Modifier.padding(20.dp, 22.dp, 20.dp, 12.dp), style = MaterialTheme.typography.headlineMedium)
@@ -145,10 +145,10 @@ fun AnaEkran(jeton: String, ornek: Gorunum?, sekme: Int, sec: (Int) -> Unit, kas
 @Composable
 private fun Ozet(g: Gorunum, gun: Int, gunSec: (Int) -> Unit, hepsi: () -> Unit, ac: (Long) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        Baslik("Özet")
+        Baslik(g.kim.sube.ifEmpty { g.kim.kurum })
         Row(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp)) { listOf(1 to "24 saat", 7 to "7 gün", 30 to "30 gün").forEach { (n, a) -> FilterChip(gun == n, { gunSec(n) }, { Text(a) }) } }
         HorizontalDivider(Modifier.padding(top = 14.dp))
-        listOf(listOf("Kayıt" to g.kayit, "Açık uyarı" to g.acik), listOf("Farklı adres" to g.adres, "Tuzağa istek" to g.tuzak)).forEach { s ->
+        listOf(listOf("Kayıt" to g.kayit, "Açık uyarı" to g.acik), listOfNotNull("Farklı adres" to g.adres, ("Tuzağa istek" to g.tuzak).takeIf { g.kim.platform })).forEach { s ->
             Row { s.forEach { (a, n) -> Column(Modifier.weight(1f).padding(20.dp, 14.dp)) { Text(a, style = MaterialTheme.typography.bodyMedium); Text(sayi(n), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Renk.metin) } } }
             HorizontalDivider()
         }
@@ -213,7 +213,7 @@ private fun Kayitlar(l: List<Kayit>) {
 }
 
 @Composable
-private fun UyariSayfasi(u: Uyari, jeton: String?, kapat: () -> Unit, durum: (String) -> Unit) {
+private fun UyariSayfasi(u: Uyari, yetkili: Boolean, jeton: String?, kapat: () -> Unit, durum: (String) -> Unit) {
     var iz by remember(u.id) { mutableStateOf<List<Kayit>?>(null) }
     LaunchedEffect(u.id) { if (jeton != null && u.iz.isNotEmpty()) iz = runCatching { withContext(Dispatchers.IO) { Api.oku(jeton, 30, u.iz).kayitlar } }.getOrDefault(emptyList()) }
     ModalBottomSheet(kapat, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -223,9 +223,9 @@ private fun UyariSayfasi(u: Uyari, jeton: String?, kapat: () -> Unit, durum: (St
             Text(u.ozet, style = MaterialTheme.typography.bodyLarge)
             listOf("Adres" to u.ip, "İlk görülme" to zaman(u.ilk), "Son görülme" to zaman(u.son), "İlgili kayıt" to sayi(u.adet)).forEach { (a, d) -> HorizontalDivider(); Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(a, style = MaterialTheme.typography.bodyMedium); Text(d, style = MaterialTheme.typography.bodyLarge) } }
             val dolu = Modifier.fillMaxWidth().height(50.dp)
-            if (u.durum == "Açık") Button({ durum("İnceleniyor") }, dolu, shape = MaterialTheme.shapes.small) { Text("Üstlenin") }
-            if (u.durum != "Çözüldü") OutlinedButton({ durum("Çözüldü"); kapat() }, dolu, shape = MaterialTheme.shapes.small) { Text("Çözüldü olarak kapatın") }
-            else OutlinedButton({ durum("Açık") }, dolu, shape = MaterialTheme.shapes.small) { Text("Yeniden açın") }
+            if (yetkili && u.durum == "Açık") Button({ durum("İnceleniyor") }, dolu, shape = MaterialTheme.shapes.small) { Text("Üstlenin") }
+            if (yetkili && u.durum != "Çözüldü") OutlinedButton({ durum("Çözüldü"); kapat() }, dolu, shape = MaterialTheme.shapes.small) { Text("Çözüldü olarak kapatın") }
+            else if (yetkili) OutlinedButton({ durum("Açık") }, dolu, shape = MaterialTheme.shapes.small) { Text("Yeniden açın") }
             iz?.takeIf { it.isNotEmpty() }?.let { l ->
                 Text("Aynı adresin son kayıtları", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
                 l.take(25).forEach { k -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { Text((TUR[k.tur]?.first ?: k.tur) + if (k.hedef.isNotEmpty()) ": ${k.hedef}" else "", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); Text(zaman(k.zaman), style = MaterialTheme.typography.bodyMedium) } }
@@ -244,7 +244,7 @@ private fun Anahtar(ad: String, metin: String, acik: Boolean, etkin: Boolean = t
 }
 
 @Composable
-private fun Ayarlar(kasa: Kasa, kurallar: List<Kural>, kilitKurulu: Boolean, kural: (String, Boolean) -> Unit, cik: () -> Unit) {
+private fun Ayarlar(kasa: Kasa, kim: Kim?, kurallar: List<Kural>, kilitKurulu: Boolean, kural: (String, Boolean) -> Unit, cik: () -> Unit) {
     val c = LocalContext.current
     var izin by remember { mutableStateOf(Bildirim.izinli(c)) }
     var bildirim by remember { mutableStateOf(kasa.bildirim) }
@@ -253,10 +253,14 @@ private fun Ayarlar(kasa: Kasa, kurallar: List<Kural>, kilitKurulu: Boolean, kur
     val iste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { izin = it; yaz(it) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Baslik("Ayarlar")
+        if (kim != null) {
+            Column(Modifier.padding(20.dp, 0.dp, 20.dp, 14.dp)) { Text(kim.ad, style = MaterialTheme.typography.titleMedium); Text(listOf(kim.kurum, kim.sube, kim.rol).filter { it.isNotEmpty() }.joinToString(", "), style = MaterialTheme.typography.bodyMedium) }
+            HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+        }
         Anahtar("Uyarı bildirimleri", if (bildirim && !izin) "Telefon bildirime izin vermiyor. Açmak için dokunun." else "Kritik ve yüksek uyarılar, yaklaşık 15 dakikada bir denetlenir", bildirim && izin) { a -> if (a && !izin && Build.VERSION.SDK_INT >= 33) iste.launch(Manifest.permission.POST_NOTIFICATIONS) else yaz(a) }
         Anahtar("Parmak iziyle açılsın", if (kilitKurulu) "Ekran kilidi de kullanılabilir" else "Önce telefonunuza ekran kilidi kurun", kilit, kilitKurulu) { kilit = it; kasa.kilit = it }
         if (kurallar.isNotEmpty()) Text("SIEM kuralları", Modifier.padding(20.dp, 24.dp, 20.dp, 4.dp), style = MaterialTheme.typography.titleMedium)
-        kurallar.forEach { k -> Anahtar(k.ad, k.kosul, k.etkin) { kural(k.kod, it) } }
+        kurallar.forEach { k -> Anahtar(k.ad, k.kosul, k.etkin, kim?.kural == true) { kural(k.kod, it) } }
         OutlinedButton(cik, Modifier.fillMaxWidth().padding(20.dp, 24.dp, 20.dp, 8.dp).height(50.dp), shape = MaterialTheme.shapes.small) { Text("Çıkış yapın") }
         Text("AD Center ${BuildConfig.VERSION_NAME}", Modifier.padding(20.dp, 4.dp, 20.dp, 28.dp), style = MaterialTheme.typography.bodyMedium)
     }

@@ -15,7 +15,7 @@ android {
         minSdk = 28
         targetSdk = 35
         versionCode = (System.getenv("SURUM_NO") ?: "1").toInt()
-        versionName = "0.1.${System.getenv("SURUM_NO") ?: "0"}"
+        versionName = "0.2.${System.getenv("SURUM_NO") ?: "0"}"
     }
     signingConfigs {
         if (imzaDosyasi != null) create("yayin") {

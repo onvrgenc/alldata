@@ -3,70 +3,63 @@
 import { useCallback, useEffect, useState } from "react";
 import { TUR, TUZAKLAR, type Kayit, type Tur, type UyariDurum } from "@/lib/siem/tur";
 import type { Gorunum } from "@/lib/siem/depo";
+import { iste, saatYaz, zaman } from "./ortak";
 import { Cekmece, Durumu } from "./Tablo";
 
 const sayi = (n: number) => n.toLocaleString("tr-TR");
-const SAAT: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Istanbul" }, TARIH: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", timeZone: "Europe/Istanbul" };
-const zaman = (z: number) => { const g = (x: number) => new Date(x).toLocaleDateString("tr-TR", TARIH); return `${g(z) === g(Date.now()) ? "Bugün" : g(z)} ${new Date(z).toLocaleTimeString("tr-TR", SAAT)}`; };
 const SURE: [number, string][] = [[1, "Son 24 saat"], [7, "Son 7 gün"], [30, "Son 30 gün"]];
 const SEKME = ["Uyarılar", "Kayıtlar", "Kurallar", "Kaynaklar"] as const;
-type Yanit = { hata?: string; kapali?: true } & Partial<Gorunum>;
-async function iste(g: object): Promise<Yanit> {
-  try {
-    const r = await fetch("/yonetim/veri/siem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) });
-    if (r.status === 401) { location.reload(); return { hata: "Oturum süresi doldu." }; }
-    return await r.json();
-  } catch { return { hata: "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin." }; }
-}
+type V = Gorunum & { kim: { kurum: string; sube: string; uyari: boolean; kural: boolean; sil: boolean; platform: boolean } };
+const sor = (g: object) => iste<V>("siem", g);
 
 export default function Siem() {
-  const [v, setV] = useState<Gorunum | null>(null), [hata, setHata] = useState(""), [kapali, setKapali] = useState(false), [bekle, setBekle] = useState(true), [okundu, setOkundu] = useState(0);
+  const [v, setV] = useState<V | null>(null), [hata, setHata] = useState(""), [bekle, setBekle] = useState(true), [okundu, setOkundu] = useState(0);
   const [gun, setGun] = useState(1), [sekme, setSekme] = useState(0), [sec, setSec] = useState<number | null>(null), [iz, setIz] = useState<Kayit[] | null>(null), [not_, setNot] = useState(""), [silme, setSilme] = useState(false);
   const yenile = useCallback(async () => {
-    setBekle(true); const y = await iste({ is: "oku", gun }); setBekle(false);
-    if (y.kapali) return setKapali(true);
+    setBekle(true); const y = await sor({ is: "oku", gun }); setBekle(false);
     if (y.hata) return setHata(y.hata);
-    setHata(""); setV(y as Gorunum); setOkundu(Date.now());
+    setHata(""); setV(y); setOkundu(Date.now());
   }, [gun]);
   useEffect(() => { void yenile(); }, [yenile]);
-  const yap = async (g: object) => { const y = await iste(g); if (y.hata) { setHata(y.hata); return false; } await yenile(); return true; };
+  const yap = async (g: object) => { const y = await sor(g); if (y.hata) { setHata(y.hata); return false; } await yenile(); return true; };
 
+  /* Tuzak adresler alldata.com.tr üzerindedir, kurumlara gösterilmez. */
+  const kurallar = v?.kurallar.filter((k) => v.kim.platform || !["SI-04", "SI-05"].includes(k.kod)) ?? [];
   const u = v?.uyarilar.find((x) => x.id === sec);
-  const ac = async (id: number) => { setSec(id); setIz(null); const k = v!.uyarilar.find((x) => x.id === id)!; if (k.iz) { const y = await iste({ is: "oku", gun: 30, iz: k.iz }); setIz(y.kayitlar ?? []); } };
+  const ac = async (id: number) => { setSec(id); setIz(null); const k = v!.uyarilar.find((x) => x.id === id)!; if (k.iz) { const y = await sor({ is: "oku", gun: 30, iz: k.iz }); setIz(y.kayitlar ?? []); } };
 
-  const bas = <div className="ac-bas"><h1>AD SIEM</h1><p>Panelden, tarayıcıdan ve tuzak adreslerden gelen gerçek kayıtlar burada toplanır, kurallarla ilişkilendirilir.</p></div>;
-  if (kapali) return <>{bas}<section className="si-kur"><h2>Veritabanı bağlı değil</h2><p>Kayıt tutmak için bir veritabanı gerekiyor. Bağlanana kadar hiçbir kayıt toplanmaz.</p><ol><li>Vercel'de alldata projesini açın, Storage bölümüne girin.</li><li>Neon (Postgres) veritabanı oluşturun: ücretsiz plan, Frankfurt bölgesi.</li><li>Veritabanını alldata projesine bağlayın ve siteyi yeniden yayınlayın.</li></ol></section></>;
+  const bas = <div className="ac-bas"><h1>AD SIEM</h1><p>{!v ? "Kayıtlar burada toplanır, kurallarla ilişkilendirilir." : v.kim.platform ? "Panelden, tarayıcıdan ve tuzak adreslerden gelen gerçek kayıtlar burada toplanır, kurallarla ilişkilendirilir." : `${v.kim.sube || v.kim.kurum} kayıtları. Şu an panel girişleri ve taramalar izleniyor, kendi cihazlarınızı ekleyebileceğiniz sürüm hazırlanıyor.`}</p></div>;
   if (!v) return <>{bas}<p className="si-bos" role="status">{hata || "Kayıtlar okunuyor"}{hata && <button type="button" className="ac-dugme" onClick={yenile}>Yeniden deneyin</button>}</p></>;
   return (
     <>
       {bas}
       <div className="si-arac">
         <div className="ac-sec" role="group" aria-label="Süre seçin">{SURE.map(([g, a]) => <button key={g} type="button" aria-pressed={g === gun} onClick={() => setGun(g)}>{a}</button>)}</div>
-        <p role="status">{bekle ? "Kayıtlar okunuyor" : `Son okuma ${new Date(okundu).toLocaleTimeString("tr-TR", SAAT)}`}</p>
+        <p role="status">{bekle ? "Kayıtlar okunuyor" : `Son okuma ${saatYaz(okundu)}`}</p>
         <button type="button" className="ac-dugme" disabled={bekle} onClick={yenile}>Yenileyin</button>
       </div>
       {hata && <p className="si-hata" role="alert">{hata}</p>}
-      <dl className="ac-sayi">{([["Kayıt", v.sayi.kayit], ["Açık uyarı", v.sayi.acik], ["Farklı adres", v.sayi.adres], ["Tuzağa istek", v.sayi.tuzak]] as const).map(([a, n]) => <div key={a}><dt>{a}</dt><dd>{sayi(n)}</dd></div>)}</dl>
+      <dl className="ac-sayi">{([["Kayıt", v.sayi.kayit], ["Açık uyarı", v.sayi.acik], ["Farklı adres", v.sayi.adres], ["Tuzağa istek", v.sayi.tuzak]] as const).slice(0, v.kim.platform ? 4 : 3).map(([a, n]) => <div key={a}><dt>{a}</dt><dd>{sayi(n)}</dd></div>)}</dl>
       <Cubuk veri={v.saat} gun={gun} an={okundu} />
       <div className="ac-liste">
         <div className="ac-sekme" role="group" aria-label="Listeler">{SEKME.map((a, i) => <button key={a} type="button" aria-pressed={i === sekme} onClick={() => setSekme(i)}>{a}</button>)}</div>
         {sekme === 0 && (v.uyarilar.length ? <div className="ac-tablo"><div className="ac-kay"><table><thead><tr>{["Uyarı", "Önem", "Durum", "Adres", "Kayıt", "Son görülme"].map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead><tbody>{v.uyarilar.map((x) => <tr key={x.id}><td data-ad="Uyarı" data-rol="bas"><button type="button" className="ac-ac" onClick={() => ac(x.id)}>{x.baslik}</button></td><td data-ad="Önem"><Durumu d={x.onem} /></td><td data-ad="Durum" data-rol="durum"><Durumu d={x.durum} /></td><td data-ad="Adres"><code>{x.ip}</code></td><td data-ad="Kayıt">{x.adet}</td><td data-ad="Son görülme">{zaman(x.son)}</td></tr>)}</tbody></table></div></div> : <p className="ac-yok">Henüz uyarı yok. Bir kuralın koşulu oluşunca burada görünür.</p>)}
         {sekme === 1 && <Kayitlar l={v.kayitlar} />}
-        {sekme === 2 && <ul className="si-kural">{v.kurallar.map((k) => <li key={k.kod}><div><h3>{k.ad}</h3><p>{k.kosul}</p></div><Durumu d={k.onem} /><button type="button" role="switch" aria-checked={k.etkin} aria-label={`${k.ad} kuralı`} className="ac-anahtar" onClick={() => yap({ is: "kural", kod: k.kod, etkin: !k.etkin })} /></li>)}</ul>}
+        {sekme === 2 && <ul className="si-kural">{kurallar.map((k) => <li key={k.kod}><div><h3>{k.ad}</h3><p>{k.kosul}</p></div><Durumu d={k.onem} /><button type="button" role="switch" aria-checked={k.etkin} aria-label={`${k.ad} kuralı`} className="ac-anahtar" disabled={!v.kim.kural} onClick={() => yap({ is: "kural", kod: k.kod, etkin: !k.etkin })} /></li>)}</ul>}
         {sekme === 3 && <div className="si-kaynak">
-          <ul>{[...new Set(Object.values(TUR).map((t) => t.kaynak))].map((a) => { const l = v.kaynak.filter((k) => TUR[k.tur].kaynak === a), n = l.reduce((t, k) => t + k.adet, 0); return <li key={a}><strong>{a}</strong><span>{n ? `${sayi(n)} kayıt, sonuncusu ${zaman(Math.max(...l.map((k) => k.son)))}` : "Henüz kayıt yok"}</span></li>; })}</ul>
-          <h2>Etkin tuzaklar</h2><p>Sitede bulunmayan bu adreslere yalnızca açık arayanlar gider. Hepsi sıradan bir &quot;bulunamadı&quot; yanıtı döner.</p>
-          <dl>{TUZAKLAR.map(([k, a, y]) => <div key={k}><dt>{a}</dt><dd>{y.map((x) => <code key={x}>{x.replace(/\/?:yol\*/, "/").replace(":ek", "*")}</code>)}</dd></div>)}</dl>
+          <ul>{[...new Set(Object.values(TUR).map((t) => t.kaynak))].filter((a) => v.kim.platform || (a !== "Tuzak adresler" && a !== "AD Center")).map((a) => { const l = v.kaynak.filter((k) => TUR[k.tur].kaynak === a), n = l.reduce((t, k) => t + k.adet, 0); return <li key={a}><strong>{a}</strong><span>{n ? `${sayi(n)} kayıt, sonuncusu ${zaman(Math.max(...l.map((k) => k.son)))}` : "Henüz kayıt yok"}</span></li>; })}</ul>
+          {v.kim.platform && <><h2>Etkin tuzaklar</h2><p>Sitede bulunmayan bu adreslere yalnızca açık arayanlar gider. Hepsi sıradan bir &quot;bulunamadı&quot; yanıtı döner.</p>
+          <dl>{TUZAKLAR.map(([k, a, y]) => <div key={k}><dt>{a}</dt><dd>{y.map((x) => <code key={x}>{x.replace(/\/?:yol\*/, "/").replace(":ek", "*")}</code>)}</dd></div>)}</dl></>}
           <h2>Ne kaydediliyor?</h2><p>Zaman, olayın türü, ülke, tarayıcı bilgisi ve son bölümü silinmiş adres. Tam IP adresi, yazılan kullanıcı adı ve parola kaydedilmez. 30 günü geçen kayıtlar yeni kayıt geldikçe ya da bu ekran açıldıkça silinir.</p>
-          <div className="ac-eylem"><button type="button" className="ac-dugme" onClick={async () => { if (await yap({ is: "deneme" })) { setNot("Deneme kaydı gönderildi, birkaç saniye içinde listede görünür."); setTimeout(yenile, 1500); } }}>Deneme kaydı gönderin</button>
-            {silme ? <><button type="button" className="ac-dugme sil" onClick={async () => { setSilme(false); if (await yap({ is: "sil" })) setNot("Bütün kayıtlar ve uyarılar silindi."); }}>Evet, hepsini silin</button><button type="button" className="ac-dugme" onClick={() => setSilme(false)}>Vazgeçin</button></> : <button type="button" className="ac-dugme sil" onClick={() => setSilme(true)}>Bütün kayıtları silin</button>}</div>
+          <div className="ac-eylem">{v.kim.kural && <button type="button" className="ac-dugme" onClick={async () => { if (await yap({ is: "deneme" })) { setNot("Deneme kaydı gönderildi, birkaç saniye içinde listede görünür."); setTimeout(yenile, 1500); } }}>Deneme kaydı gönderin</button>}
+            {!v.kim.sil ? null : silme ? <><button type="button" className="ac-dugme sil" onClick={async () => { setSilme(false); if (await yap({ is: "sil" })) setNot("Bütün kayıtlar ve uyarılar silindi."); }}>Evet, hepsini silin</button><button type="button" className="ac-dugme" onClick={() => setSilme(false)}>Vazgeçin</button></> : <button type="button" className="ac-dugme sil" onClick={() => setSilme(true)}>Bütün kayıtları silin</button>}</div>
           <p role="status">{not_}</p></div>}
       </div>
       {u && <Cekmece ad={u.baslik} kapat={() => setSec(null)}>
         <p className="si-ozet">{u.ozet}</p>
         <dl className="ac-kunye"><div><dt>Önem</dt><dd><Durumu d={u.onem} /></dd></div><div><dt>Durum</dt><dd><Durumu d={u.durum} /></dd></div><div><dt>Kural</dt><dd>{v.kurallar.find((k) => k.kod === u.kural)?.kosul}</dd></div><div><dt>İlk görülme</dt><dd>{zaman(u.ilk)}</dd></div><div><dt>Son görülme</dt><dd>{zaman(u.son)}</dd></div></dl>
         {u.iz && <><h3>Aynı adresin son kayıtları</h3>{iz === null ? <p role="status">Kayıtlar okunuyor</p> : <ol className="ac-iz si-iz">{iz.slice(0, 40).map((k) => <li key={k.id}><time>{zaman(k.zaman)}</time><span>{TUR[k.tur].ad}{k.hedef && `: ${k.hedef}`}</span></li>)}</ol>}</>}
-        <div className="ac-eylem">{([["Üstlenin", "İnceleniyor", ["Açık"]], ["Çözüldü olarak kapatın", "Çözüldü", ["Açık", "İnceleniyor"]], ["Yeniden açın", "Açık", ["Çözüldü"]]] as [string, UyariDurum, string[]][]).filter(([, , n]) => n.includes(u.durum)).map(([a, d], i) => <button key={a} type="button" className={i ? "ac-dugme" : "ac-dugme ana"} onClick={() => yap({ is: "durum", id: u.id, durum: d })}>{a}</button>)}</div>
+        {v.kim.uyari && <div className="ac-eylem">{([["Üstlenin", "İnceleniyor", ["Açık"]], ["Çözüldü olarak kapatın", "Çözüldü", ["Açık", "İnceleniyor"]], ["Yeniden açın", "Açık", ["Çözüldü"]]] as [string, UyariDurum, string[]][]).filter(([, , n]) => n.includes(u.durum)).map(([a, d], i) => <button key={a} type="button" className={i ? "ac-dugme" : "ac-dugme ana"} onClick={() => yap({ is: "durum", id: u.id, durum: d })}>{a}</button>)}</div>}
       </Cekmece>}
     </>
   );

@@ -1,5 +1,7 @@
 /* AD Center ekranlarının tanımı ve örnek verisi. Hiçbir satır gerçek bir kuruma ait değildir:
    adresler belgeleme için ayrılmış aralıklardan, alan adları .example uzantısından seçildi. */
+import type { Is } from "./kurum/yetki";
+
 export type Tip = "kod" | "durum" | "anahtar" | "puan";
 export type Kolon = [ad: string, tip?: Tip];
 export type Eylem = { ad: string; kolon: number; deger: string; ne?: string[] };
@@ -11,13 +13,15 @@ export type Bolum = {
   saatlik?: { ad: string; birim: string; veri: number[] };
   dagilim?: { ad: string; veri: [string, number][] };
   ozel?: Ozel; tablo: Tablo[];
+  /* gercek: örnek değil, veritabanından çalışır. Kurumlar yalnızca bunları görür. */
+  gercek?: true; is?: Is; kurucu?: true;
 };
 
 export type Ton = "kotu" | "uyari" | "iyi" | "bilgi";
 const TON: Record<Ton, string[]> = {
-  kotu: ["Kritik", "Yüksek", "Arızalı", "Kesik", "Engellendi", "Reddedildi", "Süresi doldu", "Tıkladı", "Başarısız", "Kilitli", "Engelle", "Yanıt yok"],
-  uyari: ["Orta", "Onay bekliyor", "Uyarı", "İnceleniyor", "Bekliyor", "Yavaş", "Karantinada", "Yeni", "Açık", "Taslak", "Hazırlanıyor", "Askıda", "Sınırla", "Sürüyor", "Eski sürüm"],
-  iyi: ["Çalışıyor", "Çözüldü", "Düzeltildi", "Onaylı", "Bağlı", "İzin ver", "Hazır", "Başarılı", "Tamamlandı", "Bildirdi", "Etkin", "Güncel", "Temiz", "Gönderildi"],
+  kotu: ["Kritik", "Yüksek", "Arızalı", "Kesik", "Engellendi", "Reddedildi", "Süresi doldu", "Tıkladı", "Başarısız", "Kilitli", "Engelle", "Yanıt yok", "Kapalı"],
+  uyari: ["Orta", "Onay bekliyor", "Uyarı", "İnceleniyor", "Bekliyor", "Yavaş", "Karantinada", "Yeni", "Açık", "Taslak", "Hazırlanıyor", "Askıda", "Sınırla", "Sürüyor", "Eski sürüm", "Davetli"],
+  iyi: ["Çalışıyor", "Çözüldü", "Düzeltildi", "Onaylı", "Bağlı", "İzin ver", "Hazır", "Başarılı", "Tamamlandı", "Bildirdi", "Etkin", "Güncel", "Temiz", "Gönderildi", "Onaylandı"],
   bilgi: [],
 };
 export const ton = (d: string): Ton => (Object.keys(TON) as Ton[]).find((t) => TON[t].includes(d)) ?? "bilgi";
@@ -63,7 +67,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
     { yol: "varliklar", ad: "Varlıklar", ikon: "varlik", ozet: "Kurumun sunucu, uygulama ve ağ cihazlarının tek listesi.",
       sayi: [["Toplam varlık", "543"], ["İnternete açık", "14"], ["Sahibi belirsiz", "6"], ["Destek süresi biten", "3"]],
       tablo: [{ ad: "Varlıklar", suz: 1, ekle: "Varlık ekleyin", kolon: [["Ad", "kod"], ["Tür"], ["Adres", "kod"], ["Sorumlu birim"], ["Önem"], ["Durum", "durum"]], satir: [
-        ["www.kurum.example", "Web sitesi", "192.0.2.10", "Kurumsal iletişim", "Yüksek önem", "Çalışıyor"], ["basvuru.kurum.example", "Web sitesi", "192.0.2.14", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["db-01", "Sunucu", "10.20.1.11", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["dosya-02", "Sunucu", "10.20.1.24", "Bilgi işlem", "Normal", "Eski sürüm"], ["sw-kat3", "Anahtar", "10.20.0.13", "Ağ ekibi", "Normal", "Yanıt yok"], ["fw-merkez", "Güvenlik duvarı", "10.20.0.1", "Ağ ekibi", "Yüksek önem", "Çalışıyor"], ["yazici-muh-1", "Yazıcı", "10.20.6.40", "Muhasebe", "Normal", "Eski sürüm"],
+        ["www.kurum.example", "Web sitesi", "192.0.2.10", "Kurumsal iletişim", "Yüksek önem", "Çalışıyor"], ["basvuru.kurum.example", "Web sitesi", "192.0.2.14", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["db-01", "Sunucu", "10.20.1.11", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["dosya-02", "Sunucu", "10.20.1.24", "Bilgi işlem", "Normal", "Eski sürüm", "Davetli"], ["sw-kat3", "Anahtar", "10.20.0.13", "Ağ ekibi", "Normal", "Yanıt yok", "Kapalı"], ["fw-merkez", "Güvenlik duvarı", "10.20.0.1", "Ağ ekibi", "Yüksek önem", "Çalışıyor"], ["yazici-muh-1", "Yazıcı", "10.20.6.40", "Muhasebe", "Normal", "Eski sürüm", "Davetli"],
       ] }] },
   ] },
   { ad: "Web güvenliği", bolum: [
@@ -109,7 +113,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
   { ad: "Ağ altyapısı", bolum: [
     { yol: "switch", ad: "AD Switch", ikon: "switch", ozet: "Kenar ve omurga anahtarları, port durumu.", ozel: "portlar",
       sayi: [["Anahtar", "38"], ["Kullanılan port", "1.106"], ["Arızalı", "1"], ["Güncelleme bekleyen", "4"]],
-      tablo: [{ ad: "Anahtarlar", suz: 4, ekle: "Anahtar ekleyin", kolon: [["Anahtar", "kod"], ["Konum"], ["Port"], ["Yazılım", "kod"], ["Durum", "durum"]], satir: [["sw-omurga-1", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-omurga-2", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-kat1", "Kat 1", "48", "4.2.1", "Çalışıyor"], ["sw-kat2", "Kat 2", "48", "4.1.8", "Eski sürüm"], ["sw-kat3", "Kat 3", "48", "4.2.1", "Yanıt yok"], ["sw-depo", "Erzurum depo", "24", "4.1.8", "Eski sürüm"]] }] },
+      tablo: [{ ad: "Anahtarlar", suz: 4, ekle: "Anahtar ekleyin", kolon: [["Anahtar", "kod"], ["Konum"], ["Port"], ["Yazılım", "kod"], ["Durum", "durum"]], satir: [["sw-omurga-1", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-omurga-2", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-kat1", "Kat 1", "48", "4.2.1", "Çalışıyor"], ["sw-kat2", "Kat 2", "48", "4.1.8", "Eski sürüm", "Davetli"], ["sw-kat3", "Kat 3", "48", "4.2.1", "Yanıt yok", "Kapalı"], ["sw-depo", "Erzurum depo", "24", "4.1.8", "Eski sürüm"]] }] },
     { yol: "wifi", ad: "AD Wi-Fi", ikon: "wifi", ozet: "Kablosuz ağlar, erişim noktaları ve bağlı cihazlar.",
       sayi: [["Erişim noktası", "64"], ["Bağlı cihaz", "238"], ["Misafir", "37"], ["Yoğun nokta", "2"]],
       dagilim: { ad: "Noktalara göre bağlı cihaz", veri: [["Kat 1 toplantı salonu", 52], ["Kat 2 açık ofis", 47], ["Giriş", 31], ["Kat 3 koridor", 22], ["Yemekhane", 14]] },
@@ -125,7 +129,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
       ] },
   ] },
   { ad: "Tespit ve denetim", bolum: [
-    { yol: "scanner", ad: "AD Scanner", ikon: "scanner", ozet: "", tablo: [] },
+    { yol: "scanner", ad: "AD Scanner", gercek: true, is: "tara", ikon: "scanner", ozet: "", tablo: [] },
     { yol: "siteler", ad: "Siteler ve taramalar", ikon: "hedef", ozet: "İzlenen alan adları, tarama geçmişi ve planı.",
       sayi: [["İzlenen site", "5"], ["Ortalama puan", "70"], ["Onaylı alan adı", "3"], ["Sıradaki tarama", "Pzt 03:20"]],
       tablo: [
@@ -137,7 +141,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
       sayi: [["Yüksek", "2"], ["Orta", "3"], ["Düşük", "2"], ["Ortalama kapanma", "8 gün"]],
       tablo: [{ ad: "Bulgular", suz: 2, eylem: EYLEM_BULGU, kolon: [["Bulgu"], ["Site", "kod"], ["Önem", "durum"], ["Durum", "durum"], ["Sorumlu"], ["Çözüm"]], satir: [["Yönetim sayfası internete açık", "test.kurum.example", "Yüksek", "Açık", "S. Kaya", "Erişimi iç ağla sınırlayın"], ["Web sunucusunda bilinen açık", "arsiv.kurum.example", "Yüksek", "Açık", "E. Demir", "Sunucuyu güncel sürüme yükseltin"], ["Sertifikanın bitmesine 9 gün var", "eposta.kurum.example", "Orta", "Açık", "E. Demir", "Sertifikayı yenileyin"], ["Oturum çerezi güvenli işaretlenmemiş", "basvuru.kurum.example", "Orta", "Açık", "S. Kaya", "Secure ve HttpOnly ekleyin"], ["Eski TLS sürümü açık", "arsiv.kurum.example", "Orta", "Açık", "E. Demir", "TLS 1.0 ve 1.1 desteğini kapatın"], ["Sunucu sürümü görünüyor", "arsiv.kurum.example", "Düşük", "Açık", "Atanmadı", "Sürüm başlığını kaldırın"], ["security.txt yok", "www.kurum.example", "Düşük", "Açık", "S. Kaya", "Bildirim adresini yayınlayın"], ["Kopuk alt alan adı kaydı", "eski-portal.kurum.example", "Orta", "Düzeltildi", "S. Kaya", "Kaydı silin"]] }] },
     /* Gerçek veriyle çalışır: components/center/Siem.tsx */
-    { yol: "siem", ad: "AD SIEM", ikon: "siem", ozet: "Gerçek kayıtlar, kurallar ve uyarılar.", tablo: [] },
+    { yol: "siem", ad: "AD SIEM", gercek: true, is: "izle", ikon: "siem", ozet: "Gerçek kayıtlar, kurallar ve uyarılar.", tablo: [] },
     { yol: "honeypot", ad: "AD Honeypot", ikon: "tuzak", ozet: "Tuzak adreslere gelen denemeler. Yazılan parolalar kaydedilmez.", ozel: "harita",
       sayi: [["Deneme", "11.697", "son 24 saat"], ["Farklı adres", "1.284"], ["Otomatik engellenen", "316"], ["Etkin tuzak", "5"]],
       dagilim: { ad: "En çok denenen yollar", veri: [["/wp-login.php", 4120], ["/.env", 2866], ["/phpmyadmin", 1740], ["/.git/config", 1312], ["/admin", 1059]] },
@@ -164,19 +168,10 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
         { ad: "Raporlar", suz: 3, ekle: "Rapor isteyin", kolon: [["Rapor"], ["Dönem"], ["Hazırlayan"], ["Durum", "durum"], ["Sayfa"]], eylem: [{ ad: "Gönderildi olarak işaretleyin", kolon: 3, deger: "Gönderildi", ne: ["Hazır"] }], satir: [["Yönetim özeti", "Aralık 2026", "Otomatik", "Hazırlanıyor", "Yok"], ["Yönetim özeti", "Kasım 2026", "Otomatik", "Gönderildi", "4"], ["Site güvenliği teknik raporu", "Kasım 2026", "S. Kaya", "Hazır", "27"], ["Dış ağ sızma testi raporu", "Kasım 2026", "E. Demir", "Hazır", "41"], ["Kural gözden geçirme", "4. çeyrek 2026", "E. Demir", "Hazır", "9"]] },
         { ad: "Otomatik gönderim", ekle: "Gönderim ekleyin", kolon: [["Rapor"], ["Alıcı"], ["Zaman"], ["Etkin", "anahtar"]], satir: [["Yönetim özeti", "Birim yöneticileri", "Ayın ilk iş günü", "1"], ["Haftalık bulgu listesi", "Bilgi işlem", "Pazartesi 08:30", "1"], ["Kritik olay özeti", "Güvenlik ekibi", "Olay kapanınca", "1"]] },
       ] },
-    { yol: "musteriler", ad: "Müşteriler", ikon: "kurum", ozet: "Hizmet verilen kurumlar, kullandıkları ürünler ve sözleşmeler.",
-      sayi: [["Müşteri", "4"], ["Etkin ürün", "17"], ["Açık destek talebi", "3"], ["Yenilenecek sözleşme", "1"]],
-      tablo: [
-        { ad: "Müşteriler", suz: 4, ekle: "Müşteri ekleyin", kolon: [["Kurum"], ["Ürünler"], ["Site puanı", "puan"], ["Sözleşme bitişi"], ["Durum", "durum"]], satir: [["Örnek Holding", "WAF, DNS, Scanner, SIEM", "88", "31.12.2027", "Etkin"], ["Örnek Lojistik", "SD-WAN, Firewall, VPN", "74", "15.02.2027", "Etkin"], ["Örnek Üretim", "Switch, Wi-Fi, NAC", "61", "30.09.2027", "Etkin"], ["Deneme Kurumu", "Scanner", "52", "14.01.2027", "Askıda"]] },
-        { ad: "Destek talepleri", suz: 2, kolon: [["Talep"], ["Kurum"], ["Öncelik", "durum"], ["Durum", "durum"], ["Açılış"]], eylem: [{ ad: "Üstlenin", kolon: 3, deger: "İnceleniyor", ne: ["Açık"] }, { ad: "Çözüldü olarak kapatın", kolon: 3, deger: "Çözüldü", ne: ["Açık", "İnceleniyor"] }], satir: [["Şube hattı yavaş", "Örnek Lojistik", "Yüksek", "İnceleniyor", "Bugün 09:40"], ["Yeni site eklenecek", "Örnek Holding", "Düşük", "Açık", "Bugün 13:15"], ["Misafir ağı açılmıyor", "Örnek Üretim", "Orta", "Açık", "Dün 15:02"]] },
-      ] },
-    { yol: "kullanicilar", ad: "Kullanıcılar", ikon: "kullanici", ozet: "Panele girebilen kişiler, yetkileri ve giriş kayıtları.",
-      tablo: [
-        { ad: "Kişiler", suz: 1, ekle: "Kişi ekleyin", kolon: [["Kişi"], ["Yetki"], ["Birim"], ["İki adımlı doğrulama", "durum"], ["Son giriş"], ["Etkin", "anahtar"]], satir: [["E. Demir", "Yönetici", "Bilgi işlem", "Etkin", "Bugün 18:11", "1"], ["S. Kaya", "Analist", "Güvenlik ekibi", "Etkin", "Bugün 14:27", "1"], ["O. Yılmaz", "Ağ sorumlusu", "Ağ ekibi", "Etkin", "Bugün 11:49", "1"], ["A. Şahin", "İzleyici", "Yönetim", "Bekliyor", "19.12.2026", "1"], ["Eski çalışan", "İzleyici", "Muhasebe", "Etkin", "02.08.2026", "0"]] },
-        { ad: "Yetkiler", kolon: [["Yetki"], ["Görebilir"], ["Değiştirebilir"], ["Kişi"]], satir: [["Yönetici", "Her şey", "Her şey", "1"], ["Analist", "Her şey", "Olay, bulgu, tarama", "1"], ["Ağ sorumlusu", "Ağ bölümleri", "Kural önerir, onaylayamaz", "1"], ["İzleyici", "Genel bakış ve raporlar", "Hiçbir şey", "2"]] },
-        { ad: "Giriş kayıtları", suz: 3, kolon: [["Kişi"], ["Adres", "kod"], ["Cihaz"], ["Sonuç", "durum"], ["Zaman"]], satir: [["E. Demir", "10.20.4.12", "Chrome, Windows", "Başarılı", "Bugün 18:11"], ["yonetici", "203.0.113.24", "Bilinmiyor", "Kilitli", "Bugün 18:05"], ["yonetici", "203.0.113.24", "Bilinmiyor", "Başarısız", "Bugün 18:04"], ["S. Kaya", "10.20.4.31", "Firefox, Linux", "Başarılı", "Bugün 14:27"]] },
-        { ad: "İşlem kayıtları", kolon: [["İşlem"], ["Kişi"], ["Bölüm"], ["Zaman"]], satir: [["203.0.113.24 engellendi", "Otomatik", "AD WAF", "Bugün 18:05"], ["OL-1042 üstlenildi", "E. Demir", "Olaylar", "Bugün 18:15"], ["Kamera kuralı onaya gönderildi", "S. Kaya", "AD Firewall", "Bugün 10:20"], ["DMARC kaydı değiştirildi", "E. Demir", "AD DNS", "Dün 10:12"]] },
-      ] },
+    { yol: "kurumlar", ad: "Kurumlar", ikon: "kurum", ozet: "Hizmet verilen kurumlar ve destek erişimi.", gercek: true, kurucu: true, tablo: [] },
+    { yol: "kullanicilar", ad: "Kullanıcılar", ikon: "kullanici", ozet: "Kişiler, şubeler ve yetkiler.", gercek: true, is: "kullanici", tablo: [] },
+    { yol: "denetim", ad: "Denetim kaydı", ikon: "liste", ozet: "Kimin ne yaptığı.", gercek: true, is: "denetim", tablo: [] },
+    { yol: "hesap", ad: "Hesabım", ikon: "vpn", ozet: "Parola, iki adımlı doğrulama ve oturumlar.", gercek: true, tablo: [] },
     { yol: "ayarlar", ad: "Ayarlar", ikon: "ayar", ozet: "Bildirimler, bağlantılar ve güvenlik kuralları.",
       tablo: [
         { ad: "Bildirimler", ekle: "Bildirim ekleyin", kolon: [["Ne olunca"], ["Kime"], ["Nasıl"], ["Etkin", "anahtar"]], satir: [["Kritik olay açılınca", "Güvenlik ekibi", "SMS ve e-posta", "1"], ["Site puanı düşünce", "Bilgi işlem", "E-posta", "1"], ["Sertifika bitişine 15 gün kala", "Bilgi işlem", "E-posta", "1"], ["Hat kesilince", "Ağ ekibi", "SMS", "1"], ["Yeni cihaz görülünce", "Ağ ekibi", "Panel", "0"]] },
@@ -186,3 +181,8 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
   ] },
 ];
 export const BOLUMLER = GRUPLAR.flatMap((g) => g.bolum);
+
+/* Oturuma göre görünen bölümler. Sunucu, izin verilmeyen bölümün verisini ayrıca reddeder. */
+export function gruplar(b: { platform: boolean; kurucu: boolean; destekte: boolean; mfaGerek: boolean; yapar: Is[] }) {
+  return GRUPLAR.map((g) => ({ ...g, bolum: g.bolum.filter((x) => (b.mfaGerek ? x.yol === "hesap" : (b.platform || x.gercek) && (!x.is || b.yapar.includes(x.is)) && (!x.kurucu || (b.kurucu && !b.destekte)) && !(b.destekte && x.yol === "hesap"))) })).filter((g) => g.bolum.length);
+}

@@ -23,5 +23,6 @@ fun ornekVeri(): Gorunum? {
             Kural("SI-01", "Parola denemesi", "Aynı adresten 10 dakikada 5 hatalı giriş", "Yüksek", true),
             Kural("SI-07", "Gece girişi", "01:00 ile 06:00 arasında başarılı giriş", "Orta", false),
         ),
+        Kim("Örnek Kişi", "Örnek Kurum", "", "Yönetici", uyari = true, kural = true, platform = false),
     )
 }

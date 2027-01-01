@@ -53,21 +53,36 @@ private fun Zemin(icerik: @Composable () -> Unit) {
 }
 
 @Composable
-fun GirisEkrani(girdi: (String) -> Unit) {
+fun GirisEkrani(ilkAra: String = "", girdi: (String) -> Unit) {
+    var ara by remember { mutableStateOf(ilkAra) }
+    var kod by remember { mutableStateOf("") }
     var ad by remember { mutableStateOf("") }
     var sifre by remember { mutableStateOf("") }
     var hata by remember { mutableStateOf("") }
     var bekle by remember { mutableStateOf(false) }
     val kapsam = rememberCoroutineScope()
     fun gir() {
-        if (bekle || ad.isBlank() || sifre.isEmpty()) return
+        if (bekle || (if (ara.isEmpty()) ad.isBlank() || sifre.isEmpty() else kod.isBlank())) return
         bekle = true; hata = ""
         kapsam.launch {
-            try { val j = withContext(Dispatchers.IO) { Api.giris(ad.trim(), sifre) }; sifre = ""; girdi(j) } catch (e: Exception) { hata = e.message ?: "Giriş yapılamadı." } finally { bekle = false }
+            try {
+                when (val s = withContext(Dispatchers.IO) { if (ara.isEmpty()) Api.giris(ad.trim(), sifre) else Api.kod(ara, kod.trim()) }) {
+                    is Giris.KodGerek -> { sifre = ""; kod = ""; ara = s.ara }
+                    is Giris.Acildi -> { sifre = ""; girdi(s.jeton) }
+                }
+            } catch (e: Exception) { hata = e.message ?: "Giriş yapılamadı."; kod = "" } finally { bekle = false }
         }
     }
     Zemin {
         Text("AD Center", style = MaterialTheme.typography.headlineMedium)
+        if (ara.isNotEmpty()) {
+            Text("Doğrulama uygulamanızın gösterdiği 6 haneli kodu yazın. Kurtarma kodu da kullanabilirsiniz.", style = MaterialTheme.typography.bodyLarge)
+            OutlinedTextField(kod, { kod = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Doğrulama kodu") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gir() }))
+            if (hata.isNotEmpty()) Text(hata, color = Renk.kirmizi, style = MaterialTheme.typography.bodyMedium)
+            Button(::gir, Modifier.fillMaxWidth().height(52.dp), enabled = !bekle && kod.isNotBlank(), shape = MaterialTheme.shapes.small) { Text(if (bekle) "Kontrol ediliyor" else "Doğrulayın") }
+            TextButton({ ara = ""; kod = ""; hata = "" }, Modifier.fillMaxWidth(), enabled = !bekle) { Text("Baştan başlayın") }
+            return@Zemin
+        }
         OutlinedTextField(ad, { ad = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Kullanıcı adı") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next))
         OutlinedTextField(sifre, { sifre = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Parola") }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gir() }))
         if (hata.isNotEmpty()) Text(hata, color = Renk.kirmizi, style = MaterialTheme.typography.bodyMedium)

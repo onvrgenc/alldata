@@ -62,4 +62,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk AD-Center.apk
-          gh release create "android-${{ github.run_number }}" AD-Center.apk --prerelease --title "AD Center Android 0.1.${{ github.run_number }}" --notes "Deneme sürümü."
+          gh release create "android-${{ github.run_number }}" AD-Center.apk --prerelease --title "AD Center Android 0.2.${{ github.run_number }}" --notes "Deneme sürümü."

@@ -19,18 +19,18 @@ function girisOku(x: unknown): GirisBilgisi | null {
 
 /* Tarama olaylarını oluştukça satır satır JSON olarak gönderir. */
 export async function POST(istek: Request) {
-  const ret = await panelIstegi(istek);
-  if (ret) return ret;
+  const k = await panelIstegi(istek, "tara");
+  if (k instanceof Response) return k;
   if (suren >= 3) return Response.json({ hata: "Başka bir tarama sürüyor. Biraz sonra yeniden deneyin." }, { status: 429 });
   const g = (await istek.json().catch(() => null)) as { alan?: unknown; derin?: unknown; surum?: unknown; giris?: unknown } | null, alan = typeof g?.alan === "string" ? g.alan.slice(0, 300) : "";
   if (g?.surum !== SURUM) return Response.json({ hata: "Panel güncellendi. Sayfayı yenileyip taramayı yeniden başlatın." }, { status: 409 });
   /* Derin taramanın kapısı burasıdır: istemcinin söylediğine bakılmaz, DNS kaydı yeniden okunur. */
   const derin = g?.derin === true;
-  if (derin && !(await onayBak(alan))?.onayli) return Response.json({ hata: "Bu alan adı için DNS onayı bulunamadı. Derin tarama yapılmadı." }, { status: 403 });
+  if (derin && !(await onayBak(alan, k.kurum))?.onayli) return Response.json({ hata: "Bu alan adı için DNS onayı bulunamadı. Derin tarama yapılmadı." }, { status: 403 });
   const giris = girisOku(g?.giris);
   if (g?.giris !== undefined && (!derin || !giris)) return Response.json({ hata: "Giriş adresini ve bilgilerini eksiksiz yazın." }, { status: 400 });
   const kod = new TextEncoder(); let kapali = false;
-  suren++; kaydet("tarama", istek.headers, `${alan} (${giris ? "oturumlu" : derin ? "derin" : "dış"})`);
+  suren++; kaydet("tarama", istek.headers, `${alan} (${giris ? "oturumlu" : derin ? "derin" : "dış"})`, k);
   const akis = new ReadableStream({
     async start(c) {
       const yay = (o: Olay) => { if (!kapali) try { c.enqueue(kod.encode(`${JSON.stringify(o)}\n`)); } catch { kapali = true; } };

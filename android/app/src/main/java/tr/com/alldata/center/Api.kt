@@ -1,5 +1,6 @@
 package tr.com.alldata.center
 
+import android.os.Build
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -7,6 +8,12 @@ import java.net.URL
 
 class OturumBitti(mesaj: String) : Exception(mesaj)
 class SunucuHatasi(mesaj: String) : Exception(mesaj)
+
+/** İlk adımın sonucu: ya oturum açılır ya da doğrulama kodu istenir. */
+sealed interface Giris {
+    data class Acildi(val jeton: String) : Giris
+    data class KodGerek(val ara: String) : Giris
+}
 
 /** AllData sunucusuyla konuşur. Yalnızca HTTPS kullanır, yönlendirme izlemez. Ana iş parçacığında çağrılmaz. */
 object Api {
@@ -19,6 +26,7 @@ object Api {
             b.connectTimeout = 15_000
             b.readTimeout = 30_000
             b.setRequestProperty("User-Agent", "ADCenter-Android/${BuildConfig.VERSION_NAME}")
+            b.setRequestProperty("X-Cihaz", "${Build.MANUFACTURER} ${Build.MODEL}".filter { it in ' '..'~' })
             if (jeton != null) b.setRequestProperty("Authorization", "Bearer $jeton")
             if (govde != null) {
                 b.requestMethod = "POST"
@@ -40,12 +48,17 @@ object Api {
         }
     }
 
-    fun giris(ad: String, sifre: String): String =
-        istek("giris", JSONObject().put("ad", ad).put("sifre", sifre), null).optString("jeton").ifEmpty { throw SunucuHatasi("Oturum açılamadı.") }
+    private fun giris(g: JSONObject): Giris {
+        val j = istek("giris", g, null)
+        if (j.optBoolean("kod")) return Giris.KodGerek(j.getString("ara"))
+        return Giris.Acildi(j.optString("jeton").ifEmpty { throw SunucuHatasi("Oturum açılamadı.") })
+    }
+    fun giris(ad: String, sifre: String) = giris(JSONObject().put("ad", ad).put("sifre", sifre))
+    fun kod(ara: String, kod: String) = giris(JSONObject().put("ara", ara).put("kod", kod))
+    fun cikis(jeton: String) { istek("cikis", JSONObject(), jeton) }
 
     fun oku(jeton: String, gun: Int, iz: String = ""): Gorunum {
         val j = istek("siem", JSONObject().put("is", "oku").put("gun", gun).put("iz", iz), jeton)
-        if (j.optBoolean("kapali")) throw SunucuHatasi("Sunucuda veritabanı bağlı değil.")
         return gorunum(j)
     }
 

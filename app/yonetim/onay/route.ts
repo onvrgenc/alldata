@@ -6,9 +6,9 @@ export const maxDuration = 30;
 
 /* Alan adına özel DNS kaydını ve kaydın görünüp görünmediğini döner. */
 export async function POST(istek: Request) {
-  const ret = await panelIstegi(istek);
-  if (ret) return ret;
+  const k = await panelIstegi(istek, "tara");
+  if (k instanceof Response) return k;
   const g = (await istek.json().catch(() => null)) as { alan?: unknown } | null;
-  const o = typeof g?.alan === "string" ? await onayBak(g.alan.slice(0, 300)) : null;
+  const o = typeof g?.alan === "string" ? await onayBak(g.alan.slice(0, 300), k.kurum) : null;
   return o ? Response.json(o, { headers: { "Cache-Control": "no-store" } }) : Response.json({ hata: "Geçerli bir alan adı yazın. Örnek: kurum.com.tr" }, { status: 400 });
 }

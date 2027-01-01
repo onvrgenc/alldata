@@ -7,17 +7,19 @@ import { cikis } from "@/app/yonetim/islem";
 import Ikon from "@/components/Ikon";
 import Logo from "@/components/Logo";
 import Tarayici from "@/components/Tarayici";
-import { BOLUMLER, GRUPLAR, SITE_PUAN, type Bolum } from "@/lib/center";
+import { BOLUMLER, gruplar, SITE_PUAN, type Bolum } from "@/lib/center";
 import { useHafiza } from "./Durum";
+import { iste, type Ben } from "./ortak";
 import Siem from "./Siem";
 import { Dagilim, Harita, Hatlar, Isi, Portlar, Saatlik } from "./Gorsel";
 import Tablo, { Durumu } from "./Tablo";
+import { Denetim, Hesabim, Kullanicilar, Kurumlar } from "./Yonetim";
 
 const adres = (y: string) => (y ? `/yonetim/${y}` : "/yonetim");
 const bul = (y: string) => BOLUMLER.find((b) => b.yol === y)!;
 
-export default function Center({ yol }: { yol: string }) {
-  const b = bul(yol), [menu, setMenu] = useState(false), [ara, setAra] = useState(false), p = usePathname();
+export default function Center({ yol, ben }: { yol: string; ben: Ben }) {
+  const b = bul(yol), g_ = gruplar(ben), [menu, setMenu] = useState(false), [ara, setAra] = useState(false), p = usePathname();
   useEffect(() => { setMenu(false); }, [p]);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setAra(true); } else if (e.key === "Escape") setMenu(false); };
@@ -29,20 +31,23 @@ export default function Center({ yol }: { yol: string }) {
       <a className="atla" href="#icerik">İçeriğe geç</a>
       <aside className="ac-yan" id="ac-menu">
         <Link href="/" className="ac-logo" aria-label="AllData ana sayfa"><Logo /></Link>
-        <nav className="ac-menu" aria-label="AD Center bölümleri">{GRUPLAR.map((g) => <div key={g.ad}><h2>{g.ad}</h2><ul>{g.bolum.map((x) => <li key={x.yol}><Link href={adres(x.yol)} prefetch={false} aria-current={x.yol === yol ? "page" : undefined}><Ikon ad={x.ikon} />{x.ad}</Link></li>)}</ul></div>)}</nav>
+        <nav className="ac-menu" aria-label="AD Center bölümleri">{g_.map((g) => <div key={g.ad}><h2>{g.ad}</h2><ul>{g.bolum.map((x) => <li key={x.yol}><Link href={adres(x.yol)} prefetch={false} aria-current={x.yol === yol ? "page" : undefined}><Ikon ad={x.ikon} />{x.ad}</Link></li>)}</ul></div>)}</nav>
       </aside>
       <button type="button" className="ac-perde" aria-label="Menüyü kapatın" tabIndex={menu ? 0 : -1} onClick={() => setMenu(false)} />
       <div className="ac-ana">
         <header className="ac-ust">
           <button type="button" className="ac-menu-ac" aria-expanded={menu} aria-controls="ac-menu" onClick={() => setMenu(!menu)}><i /><i /><i /><span className="gizli">Menü</span></button>
-          <strong>AD Center</strong>
+          <strong title={ben.kurum}>{ben.kurum}</strong>
           <button type="button" className="ac-ara-ac" onClick={() => setAra(true)}><Ikon ad="ara" /><span>Bütün panelde arayın</span><kbd>Ctrl K</kbd></button>
+          {!ben.destekte && <Link className="ac-ben" href="/yonetim/hesap" prefetch={false}>{ben.ad}</Link>}
           <form action={cikis}><button type="submit" className="ac-cik">Çıkış yapın</button></form>
         </header>
-        {yol !== "scanner" && yol !== "siem" && <p className="ac-ornek"><b>Örnek veri.</b> Bu bölüm tasarım aşamasında. Yaptığınız değişiklikler sayfa yenilenince silinir.</p>}
-        <main id="icerik">{yol === "scanner" ? <div className="ac-tarayici"><Tarayici /></div> : yol === "siem" ? <Siem /> : <Icerik key={yol} b={b} />}</main>
+        {ben.destekte && <p className="ac-ornek yo-serit"><span><b>Destek erişimi.</b> {ben.kurum} panelindesiniz, yaptıklarınız kurumun denetim kaydına yazılır.</span><button type="button" className="ac-dugme" onClick={async () => { await iste("yonetim", { is: "destek-cik" }); location.assign("/yonetim/kurumlar"); }}>AllData paneline dönün</button></p>}
+        {ben.destekBekliyor && !ben.mfaGerek && yol !== "kullanicilar" && <p className="ac-ornek yo-serit"><span><b>AllData erişim istiyor.</b> Destek için panelinize girmek istiyoruz, onayınız bekleniyor.</span><Link className="ac-dugme" href="/yonetim/kullanicilar" prefetch={false}>İsteği inceleyin</Link></p>}
+        {!b.gercek && <p className="ac-ornek"><b>Örnek veri.</b> Bu bölüm tasarım aşamasında. Yaptığınız değişiklikler sayfa yenilenince silinir.</p>}
+        <main id="icerik">{yol === "scanner" ? <div className="ac-tarayici"><Tarayici /></div> : yol === "siem" ? <Siem /> : yol === "kullanicilar" ? <Kullanicilar ben={ben} /> : yol === "hesap" ? <Hesabim ben={ben} /> : yol === "denetim" ? <Denetim ben={ben} /> : yol === "kurumlar" ? <Kurumlar /> : <Icerik key={yol} b={b} />}</main>
       </div>
-      {ara && <Arama kapat={() => setAra(false)} />}
+      {ara && <Arama liste={g_.flatMap((g) => g.bolum)} kapat={() => setAra(false)} />}
     </div>
   );
 }
@@ -85,12 +90,12 @@ function Genel() {
 }
 
 /* Bölümlerde ve bütün listelerde arar. */
-function Arama({ kapat }: { kapat: () => void }) {
+function Arama({ liste, kapat }: { liste: Bolum[]; kapat: () => void }) {
   const r = useRef<HTMLDialogElement>(null), [q, setQ] = useState(""), { oku } = useHafiza(), git = useRouter();
   useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
   const k = q.trim().toLocaleLowerCase("tr"), var_ = (s: string) => s.toLocaleLowerCase("tr").includes(k);
-  const bolum = BOLUMLER.filter((b) => !k || var_(b.ad)).slice(0, k ? 6 : 8);
-  const kayit = k.length < 2 ? [] : BOLUMLER.flatMap((b) => b.tablo.flatMap((t, ti) => oku(`${b.yol}/${ti}`, t.satir).filter((s) => s.some(var_)).map((s) => ({ s, b, t, ti })))).slice(0, 14);
+  const bolum = liste.filter((b) => !k || var_(b.ad)).slice(0, k ? 6 : 8);
+  const kayit = k.length < 2 ? [] : liste.flatMap((b) => b.tablo.flatMap((t, ti) => oku(`${b.yol}/${ti}`, t.satir).filter((s) => s.some(var_)).map((s) => ({ s, b, t, ti })))).slice(0, 14);
   const ilk = bolum[0] && k ? adres(bolum[0].yol) : kayit[0] ? `${adres(kayit[0].b.yol)}?t=${kayit[0].ti}&ara=${encodeURIComponent(kayit[0].s[0])}` : null;
   return (
     <dialog ref={r} className="ac-arama" aria-label="Bütün panelde arayın" onCancel={(e) => { e.preventDefault(); kapat(); }} onClick={(e) => { if (e.target === r.current) kapat(); }}>

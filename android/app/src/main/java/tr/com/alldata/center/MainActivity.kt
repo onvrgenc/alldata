@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                 val j = jeton
                 when {
                     ornek != null -> AnaEkran("", ornek, sekme, { sekme = it }, kasa, kilitKurulu()) { }
-                    j == null -> GirisEkrani { yeni -> kasa.jeton = yeni; jeton = yeni; sekme = 0; if (kasa.bildirim) Bildirim.kur(this) }
+                    j == null -> GirisEkrani(if (BuildConfig.DEBUG) intent.getStringExtra("ara").orEmpty() else "") { yeni -> kasa.jeton = yeni; jeton = yeni; sekme = 0; if (kasa.bildirim) Bildirim.kur(this) }
                     kilitli -> KilitEkrani(::ac) { cik() }
                     else -> AnaEkran(j, null, sekme, { sekme = it }, kasa, kilitKurulu()) { cik() }
                 }
@@ -60,7 +60,10 @@ class MainActivity : ComponentActivity() {
         if (jeton != null && kasa.jeton == null) jeton = null
     }
 
-    private fun cik() { Bildirim.durdur(this); kasa.cik(); kilitli = false; jeton = null }
+    private fun cik() {
+        jeton?.let { eski -> Thread { runCatching { Api.cikis(eski) } }.start() }
+        Bildirim.durdur(this); kasa.cik(); kilitli = false; jeton = null
+    }
 
     private fun kilitKurulu() = getSystemService(KeyguardManager::class.java).isDeviceSecure
 
