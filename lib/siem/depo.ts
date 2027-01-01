@@ -3,7 +3,7 @@ import postgres from "postgres";
 import { after } from "next/server";
 import { panelAnahtari } from "../oturum";
 import { istemci, izle, maskele, temiz } from "./adres";
-import { degerlendir, KAPALI_BASLAYAN, KURALLAR, SENARYO, senaryoAni, type Oneri } from "./kural";
+import { degerlendir, KAPALI_BASLAYAN, KURALLAR } from "./kural";
 import { TUR, type Kayit, type Kural, type Tur, type Uyari, type UyariDurum } from "./tur";
 
 /* AD SIEM deposu. Bağlantı adresi yalnızca ortam değişkenindedir. Yoksa kayıt tutulmaz, site aynen çalışır. */
@@ -61,33 +61,12 @@ async function yaz(k: Omit<Kayit, "id" | "zaman">) {
   const yeni = satir((await sql`insert into siem_kayit ${sql(k, "tur", "iz", "ip", "ulke", "hedef", "ajan")} returning *`)[0]);
   const gecmis = (await sql`
     (select * from siem_kayit where iz = ${k.iz} and zaman > now() - interval '24 hours' order by zaman desc limit 400)
-    union (select * from siem_kayit where tur in ('giris_hata','giris_kilit') and iz not like 'deneme:%' and zaman > now() - interval '30 minutes' order by zaman desc limit 400)
-    union (select * from siem_kayit where tur = 'giris_ok' and iz not like 'deneme:%' and zaman > now() - interval '30 days' order by zaman desc limit 400)`).map(satir);
-  for (const o of degerlendir(yeni, gecmis, await kapaliKurallar(sql))) await uyar(sql, o);
+    union (select * from siem_kayit where tur in ('giris_hata','giris_kilit') and zaman > now() - interval '30 minutes' order by zaman desc limit 400)
+    union (select * from siem_kayit where tur = 'giris_ok' and zaman > now() - interval '30 days' order by zaman desc limit 400)`).map(satir);
+  for (const o of degerlendir(yeni, gecmis, await kapaliKurallar(sql)))
+    await sql`insert into siem_uyari ${sql(o, "kural", "anahtar", "baslik", "onem", "adet", "iz", "ip", "ozet")}
+      on conflict (anahtar) where durum <> 'Çözüldü' do update set adet = greatest(siem_uyari.adet, excluded.adet), son = now(), ozet = excluded.ozet`;
   if (Math.random() < 0.02) await temizle(sql);
-}
-const uyar = (sql: postgres.Sql, o: Oneri) => sql`insert into siem_uyari ${sql(o, "kural", "anahtar", "baslik", "onem", "adet", "iz", "ip", "ozet")}
-  on conflict (anahtar) where durum <> 'Çözüldü' do update set adet = greatest(siem_uyari.adet, excluded.adet), son = now(), ozet = excluded.ozet`;
-
-/* Kural denemesi. Örnek olaylar gerçek tablolara yazılır, geri okunur ve aynı kural motorundan geçer.
-   İzleri "deneme:" ile başlar: gerçek değerlendirmeye ve sayılara girmez, tek düğmeyle silinir. */
-export async function denemeSil() {
-  const sql = await depo();
-  await sql`delete from siem_kayit where iz like 'deneme:%'`; await sql`delete from siem_uyari where anahtar like 'deneme:%'`;
-}
-export async function kurallariDene(): Promise<{ kod: string; ad: string; oldu: boolean }[]> {
-  const sql = await depo(); await denemeSil();
-  const sonuc = [];
-  for (const k of KURALLAR) {
-    const an = senaryoAni(k.kod, Date.now()), on = `deneme:${k.kod}:`;
-    const l = SENARYO[k.kod].map(([tur, once, a, ulke = "TR", hedef = ""]) => ({ zaman: new Date(an - once * 60e3), tur, iz: on + a, ip: "192.0.2.x", ulke, hedef, ajan: "Kural denemesi" }));
-    await sql`insert into siem_kayit ${sql(l, "zaman", "tur", "iz", "ip", "ulke", "hedef", "ajan")}`;
-    const g = (await sql`select * from siem_kayit where iz like ${`${on}%`} order by zaman, id`).map(satir);
-    const o = degerlendir(g.at(-1)!, g.slice(0, -1), new Set()).find((x) => x.kural === k.kod);
-    if (o) await uyar(sql, { ...o, anahtar: `deneme:${o.anahtar}`, iz: o.iz || `${on}a` });
-    sonuc.push({ kod: k.kod, ad: k.ad, oldu: o !== undefined });
-  }
-  return sonuc;
 }
 async function temizle(sql: postgres.Sql) {
   await sql`delete from siem_kayit where zaman < now() - make_interval(days => ${SAKLA_GUN})`;
@@ -108,14 +87,14 @@ export type Gorunum = { sayi: { kayit: number; adres: number; tuzak: number; aci
 export async function oku(gun: number, iz = ""): Promise<Gorunum> {
   const sql = await depo(); await temizle(sql);
   const dilim = gun === 1 ? 24 : gun, sn = gun === 1 ? 3600 : 86400, izli = iz ? sql`and iz = ${iz}` : sql``;
-  const [s] = await sql`select count(*)::int kayit, count(distinct iz)::int adres, count(*) filter (where tur = 'tuzak')::int tuzak from siem_kayit where iz not like 'deneme:%' and zaman > now() - make_interval(days => ${gun})`;
-  const [{ acik }] = await sql`select count(*)::int acik from siem_uyari where durum <> 'Çözüldü' and anahtar not like 'deneme:%'`;
+  const [s] = await sql`select count(*)::int kayit, count(distinct iz)::int adres, count(*) filter (where tur = 'tuzak')::int tuzak from siem_kayit where zaman > now() - make_interval(days => ${gun})`;
+  const [{ acik }] = await sql`select count(*)::int acik from siem_uyari where durum <> 'Çözüldü'`;
   const saat = Array<number>(dilim).fill(0);
-  for (const r of await sql`select floor(extract(epoch from now() - zaman) / ${sn})::int d, count(*)::int n from siem_kayit where iz not like 'deneme:%' and zaman > now() - make_interval(days => ${gun}) group by 1`) if (r.d >= 0 && r.d < dilim) saat[dilim - 1 - r.d] = r.n;
+  for (const r of await sql`select floor(extract(epoch from now() - zaman) / ${sn})::int d, count(*)::int n from siem_kayit where zaman > now() - make_interval(days => ${gun}) group by 1`) if (r.d >= 0 && r.d < dilim) saat[dilim - 1 - r.d] = r.n;
   const kayitlar = (await sql`select * from siem_kayit where zaman > now() - make_interval(days => ${gun}) ${izli} order by zaman desc, id desc limit 300`).map(satir);
   const uyarilar = (await sql`select * from siem_uyari order by (durum = 'Çözüldü'), son desc limit 200`).map((r) => ({ id: Number(r.id), kural: r.kural, baslik: r.baslik, onem: r.onem, durum: r.durum, ilk: new Date(r.ilk).getTime(), son: new Date(r.son).getTime(), adet: r.adet, iz: r.iz, ip: r.ip, ozet: r.ozet }) as Uyari);
   const kapali = await kapaliKurallar(sql);
-  const kaynak = (await sql`select tur, count(*)::int adet, max(zaman) son from siem_kayit where iz not like 'deneme:%' group by tur`).filter((r) => r.tur in TUR).map((r) => ({ tur: r.tur as Tur, adet: r.adet as number, son: new Date(r.son).getTime() }));
+  const kaynak = (await sql`select tur, count(*)::int adet, max(zaman) son from siem_kayit group by tur`).filter((r) => r.tur in TUR).map((r) => ({ tur: r.tur as Tur, adet: r.adet as number, son: new Date(r.son).getTime() }));
   return { sayi: { kayit: s.kayit, adres: s.adres, tuzak: s.tuzak, acik }, saat, kayitlar, uyarilar, kurallar: KURALLAR.map((k) => ({ ...k, etkin: !kapali.has(k.kod) })), kaynak };
 }
 export async function durumYaz(id: number, durum: UyariDurum) {

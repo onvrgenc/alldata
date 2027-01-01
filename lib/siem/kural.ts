@@ -38,15 +38,3 @@ export function degerlendir(k: Kayit, gecmis: Kayit[], kapali: Set<string>): One
     return s ? [{ kural: t.kod, baslik: t.ad, onem: t.onem, anahtar: s.ortak ? t.kod : `${t.kod}:${k.iz}`, adet: s.adet, ozet: s.ozet, iz: s.ortak ? "" : k.iz, ip: s.ortak ? "Birden çok" : k.ip }] : [];
   });
 }
-
-/* Kural denemesi: her kuralı tetiklemesi gereken örnek olaylar. [tür, kaç dakika önce, adres, ülke, hedef] */
-type Adim = [tur: Kayit["tur"], once: number, adres: string, ulke?: string, hedef?: string];
-const hata = (n: number, adres = "abcde"): Adim[] => Array.from({ length: n }, (_, i) => ["giris_hata", (n - i) * 0.5, adres[i % adres.length]]);
-export const SENARYO: Record<string, Adim[]> = {
-  "SI-01": hata(5, "a"), "SI-02": hata(15, "abc"), "SI-03": [...hata(3, "a"), ["giris_ok", 0, "a"]],
-  "SI-04": [["tuzak", 3, "a", "NL", "Ayar dosyası (.env)"], ["tuzak", 2, "a", "NL", "WordPress girişi"], ["tuzak", 0, "a", "NL", "Yedek dosyası"]],
-  "SI-05": [["tuzak", 60, "a", "NL", "Yönetici sayfası"], ["giris_hata", 0, "a", "NL"]],
-  "SI-06": [["giris_ok", 1440, "a", "TR"], ["giris_ok", 0, "b", "NL"]], "SI-07": [["giris_ok", 0, "a"]],
-};
-/* Gece kuralı için geçmişteki en yakın 03:00 (İstanbul, UTC+3) */
-export const senaryoAni = (kod: string, simdi: number) => { if (kod !== "SI-07") return simdi; const t = Math.floor(simdi / GUN) * GUN; return t <= simdi ? t : t - GUN; };
