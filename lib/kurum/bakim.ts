@@ -7,6 +7,7 @@ export async function bakim() {
   const sql = await sistem();
   await sql`delete from siem_kayit s using kurum u where u.id = s.kurum and s.zaman < now() - make_interval(days => u.sakla_gun)`;
   await sql`delete from siem_uyari s using kurum u where u.id = s.kurum and s.son < now() - make_interval(days => u.sakla_gun)`;
+  await sql`delete from denetim where zaman < now() - interval '2 years'`;
   await sql`delete from oturum where biter < now()`; await sql`delete from davet where biter < now()`; await sql`delete from giris_deneme where zaman < now() - interval '1 day'`;
   const l = await sql`select id, ad from kurum where silinecek < now() and id <> ${PLATFORM}`;
   for (const k of l)

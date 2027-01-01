@@ -26,6 +26,7 @@ export default async function Yonetim({ params }: { params: Promise<{ yol?: stri
           <h1>AD Center</h1>
           {ulasilmadi ? <p role="alert">Veritabanına şu an ulaşılamıyor. Oturumunuz kapanmadı, birkaç dakika sonra sayfayı yenileyin.</p> : <GirisFormu />}
         </div>
+        <p className="yn-yasal"><Link href="/yasal/aydinlatma-metni">KVKK aydınlatma metni</Link><Link href="/yasal/ad-center-kosullari">Kullanım koşulları</Link></p>
       </main>
     );
   }

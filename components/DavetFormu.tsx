@@ -23,6 +23,7 @@ export default function DavetFormu() {
         <label>Yeni parola<input name="sifre" type="password" required minLength={12} maxLength={200} autoComplete="new-password" aria-describedby="kural" /></label>
         <label>Yeni parola, tekrar<input name="tekrar" type="password" required autoComplete="new-password" /></label>
         <p id="kural">En az 12 karakter. Birkaç kelimelik bir cümle hem güçlü hem akılda kalıcıdır.</p>
+        <p>Hesabınız için işlenen bilgiler <a href="/yasal/aydinlatma-metni" target="_blank">aydınlatma metninde</a>, kurallar <a href="/yasal/ad-center-kosullari" target="_blank">kullanım koşullarında</a> yazar.</p>
         <p className="yn-hata" role="alert">{hata}</p>
         <button className="dugme" type="submit" disabled={bekle}>{bekle ? "Hesap açılıyor" : "Hesabı açın"}</button>
       </form></>

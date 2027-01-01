@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Alt from "@/components/Alt";
 import GorusmeFormu from "@/components/GorusmeFormu";
 import Ust from "@/components/Ust";
+import { kunyeSatir } from "@/lib/kunye";
 
 export const metadata: Metadata = { title: "Görüşme isteyin", description: "Kurumunuzun güvenlik ve ağ yönetimi ihtiyacını iletin, AllData ekibiyle görüşme isteyin." };
 
@@ -17,7 +18,9 @@ export default function Iletisim() {
           <p className="uyari">Parola, IP listesi veya ağ şeması göndermeyin. Bunları görüşmede güvenli bir yolla alırız.</p>
         </div>
         <GorusmeFormu />
-      </div>      </main>
+      </div>
+        <section id="kunye" className="il-kunye"><div className="kap"><h2>Tanıtıcı bilgiler</h2><dl>{kunyeSatir().map(([a, d]) => <div key={a}><dt>{a}</dt><dd>{d}</dd></div>)}</dl></div></section>
+      </main>
       <Alt />
     </>
   );

@@ -30,7 +30,7 @@ export default function InsanKaynaklari() {
       <section className="nasil hedef uc"><div className="kap"><h2>Nasıl çalışmak istiyoruz?</h2><ul>{ISTEK.map(([a, m]) => <li key={a}><h3>{a}</h3><p>{m}</p></li>)}</ul></div></section>
       <section className="basvuru"><div className="kap">
         <div><h2>Başvuru</h2><p>Düğmeye basınca e-posta uygulamanızda kısa bir taslak açılır. Dört satırı doldurup gönderin.</p><p>Doğrudan yazmak isterseniz: <a href="mailto:info@alldata.com.tr">info@alldata.com.tr</a></p></div>
-        <div><a className="dugme" href={posta}>Başvuru e-postası hazırlayın</a><p className="uyari">T.C. kimlik numarası, sağlık bilgisi, adres veya kimlik fotoğrafı göndermeyin. İlk başvuruda bunlara ihtiyacımız yok.</p></div>
+        <div><a className="dugme" href={posta}>Başvuru e-postası hazırlayın</a><p className="uyari">T.C. kimlik numarası, sağlık bilgisi, adres veya kimlik fotoğrafı göndermeyin. İlk başvuruda bunlara ihtiyacımız yok. Başvurunuz en çok 1 yıl saklanır, ayrıntısı <a href="/yasal/aydinlatma-metni">aydınlatma metnindedir</a>.</p></div>
       </div></section>
     </>
   );

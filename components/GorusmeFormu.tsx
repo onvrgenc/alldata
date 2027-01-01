@@ -18,6 +18,7 @@ export default function GorusmeFormu() {
         {GRUPLAR.map((u) => <label key={u.kod}><input type="checkbox" name="urun" value={u.ad} />{u.ad}</label>)}
       </fieldset>
       <label>Neye ihtiyacınız var?<textarea name="mesaj" rows={5} required /></label>
+      <p>Form sunucuya veri göndermez, e-postanızı hazırlar. Yazdıklarınızı nasıl kullandığımızı <a href="/yasal/aydinlatma-metni">aydınlatma metninde</a> okuyabilirsiniz.</p>
       <button className="dugme" type="submit">E-postayı hazırlayın</button>
     </form>
   );
