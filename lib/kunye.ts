@@ -1,7 +1,7 @@
 /* Sitenin yasal kimliği. Bütün yasal metinler ve iletişim sayfası buradan okur.
    Boş bırakılan alan sitede "henüz yok" diye görünmez, yalnızca satırı gizlenir; şirket kurulunca unvan, adres ve numaralar buraya yazılır. */
 export const KUNYE = {
-  ad: "", // gerçek kişinin adı soyadı ya da şirket unvanı
+  ad: "Onur Genç", // gerçek kişinin adı soyadı ya da şirket unvanı
   sirket: false,
   adres: "",
   telefon: "",
