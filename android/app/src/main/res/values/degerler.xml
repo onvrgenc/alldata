@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad">AD Center</string>
+    <color name="gece">#060D1F</color>
+    <color name="lacivert">#0B1F4B</color>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/gece</item>
+    </style>
+</resources>

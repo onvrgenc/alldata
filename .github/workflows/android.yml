@@ -1,0 +1,55 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Derle
+        working-directory: android
+        env: { SURUM_NO: "${{ github.run_number }}" }
+        run: |
+          set -o pipefail
+          gradle --no-daemon :app:assembleDebug :app:assembleRelease 2>&1 | tee /tmp/derleme.txt || {
+            grep -E "^e: |error:|ERROR|What went wrong|Could not|> " /tmp/derleme.txt | head -12 | while IFS= read -r s; do echo "::error::$s"; done
+            exit 1
+          }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Ekran görüntüleri
+        id: ekran
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash android/ekran.sh
+      - name: Görüntüleri dala yazın
+        if: always()
+        run: |
+          mkdir -p ekran && cd ekran && git init -q -b android-ekran && git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          ls -la; git add -A; git commit -qm "Ekran görüntüleri ${{ github.run_number }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-ekran
+      - name: Yayınlayın
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk AD-Center.apk
+          gh release create "android-${{ github.run_number }}" AD-Center.apk --prerelease --title "AD Center Android 0.1.${{ github.run_number }}" --notes "Deneme sürümü."

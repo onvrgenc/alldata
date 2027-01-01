@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { panelAnahtari } from "../oturum";
 import { istemci, izle, maskele, temiz } from "./adres";
@@ -63,9 +64,11 @@ async function yaz(k: Omit<Kayit, "id" | "zaman">) {
     (select * from siem_kayit where iz = ${k.iz} and zaman > now() - interval '24 hours' order by zaman desc limit 400)
     union (select * from siem_kayit where tur in ('giris_hata','giris_kilit') and zaman > now() - interval '30 minutes' order by zaman desc limit 400)
     union (select * from siem_kayit where tur = 'giris_ok' and zaman > now() - interval '30 days' order by zaman desc limit 400)`).map(satir);
-  for (const o of degerlendir(yeni, gecmis, await kapaliKurallar(sql)))
+  const oneri = degerlendir(yeni, gecmis, await kapaliKurallar(sql));
+  for (const o of oneri)
     await sql`insert into siem_uyari ${sql(o, "kural", "anahtar", "baslik", "onem", "adet", "iz", "ip", "ozet")}
       on conflict (anahtar) where durum <> 'Çözüldü' do update set adet = greatest(siem_uyari.adet, excluded.adet), son = now(), ozet = excluded.ozet`;
+  if (oneri.length) tazele();
   if (Math.random() < 0.02) await temizle(sql);
 }
 async function temizle(sql: postgres.Sql) {
@@ -101,9 +104,17 @@ export async function durumYaz(id: number, durum: UyariDurum) {
   const sql = await depo();
   /* Aynı konuda yeni bir uyarı açılmışsa eskisi yeniden açılmaz. */
   await sql`update siem_uyari u set durum = ${durum} where id = ${id} and (${durum} = 'Çözüldü' or not exists (select 1 from siem_uyari v where v.anahtar = u.anahtar and v.id <> u.id and v.durum <> 'Çözüldü'))`;
+  tazele();
 }
+/* Telefon bildirimleri için açık, yüksek önemli uyarılar. Etiket, uyarı eklenince ya da durumu değişince düşer. */
+const ETIKET = "siem-uyari";
+const tazele = () => revalidateTag(ETIKET, { expire: 0 });
+export const sonUyarilar = unstable_cache(async () => {
+  const sql = await depo();
+  return (await sql`select id, baslik, onem, son from siem_uyari where durum = 'Açık' and onem in ('Kritik', 'Yüksek') order by id desc limit 20`).map((r) => ({ id: Number(r.id), baslik: r.baslik as string, onem: r.onem as string, son: new Date(r.son).getTime() }));
+}, ["siem-son-uyarilar"], { tags: [ETIKET], revalidate: 86400 });
 export async function kuralYaz(kod: string, etkin: boolean) {
   const sql = await depo();
   await sql`insert into siem_kural (kod, etkin) values (${kod}, ${etkin}) on conflict (kod) do update set etkin = excluded.etkin`;
 }
-export async function hepsiniSil() { const sql = await depo(); await sql`truncate siem_kayit, siem_uyari`; }
+export async function hepsiniSil() { const sql = await depo(); await sql`truncate siem_kayit, siem_uyari`; tazele(); }
