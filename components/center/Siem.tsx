@@ -10,7 +10,9 @@ const SAAT: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", s
 const zaman = (z: number) => { const g = (x: number) => new Date(x).toLocaleDateString("tr-TR", TARIH); return `${g(z) === g(Date.now()) ? "Bugün" : g(z)} ${new Date(z).toLocaleTimeString("tr-TR", SAAT)}`; };
 const SURE: [number, string][] = [[1, "Son 24 saat"], [7, "Son 7 gün"], [30, "Son 30 gün"]];
 const SEKME = ["Uyarılar", "Kayıtlar", "Kurallar", "Kaynaklar"] as const;
-type Yanit = { hata?: string; kapali?: true } & Partial<Gorunum>;
+type Sinav = { kod: string; ad: string; oldu: boolean }[];
+const sahte = (iz: string) => iz.startsWith("deneme:");
+type Yanit = { hata?: string; kapali?: true; deneme?: Sinav } & Partial<Gorunum>;
 async function iste(g: object): Promise<Yanit> {
   try {
     const r = await fetch("/yonetim/veri/siem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) });
@@ -21,7 +23,7 @@ async function iste(g: object): Promise<Yanit> {
 
 export default function Siem() {
   const [v, setV] = useState<Gorunum | null>(null), [hata, setHata] = useState(""), [kapali, setKapali] = useState(false), [bekle, setBekle] = useState(true), [okundu, setOkundu] = useState(0);
-  const [gun, setGun] = useState(1), [sekme, setSekme] = useState(0), [sec, setSec] = useState<number | null>(null), [iz, setIz] = useState<Kayit[] | null>(null), [not_, setNot] = useState(""), [silme, setSilme] = useState(false);
+  const [gun, setGun] = useState(1), [sekme, setSekme] = useState(0), [sec, setSec] = useState<number | null>(null), [iz, setIz] = useState<Kayit[] | null>(null), [not_, setNot] = useState(""), [silme, setSilme] = useState(false), [sinav, setSinav] = useState<Sinav | null>(null), [dene, setDene] = useState(false);
   const yenile = useCallback(async () => {
     setBekle(true); const y = await iste({ is: "oku", gun }); setBekle(false);
     if (y.kapali) return setKapali(true);
@@ -31,6 +33,7 @@ export default function Siem() {
   useEffect(() => { void yenile(); }, [yenile]);
   const yap = async (g: object) => { const y = await iste(g); if (y.hata) { setHata(y.hata); return false; } await yenile(); return true; };
 
+  const sina = async () => { setDene(true); const y = await iste({ is: "kural-deneme" }); setDene(false); if (y.hata || !y.deneme) return setHata(y.hata ?? "Deneme tamamlanamadı."); setSinav(y.deneme); await yenile(); };
   const u = v?.uyarilar.find((x) => x.id === sec);
   const ac = async (id: number) => { setSec(id); setIz(null); const k = v!.uyarilar.find((x) => x.id === id)!; if (k.iz) { const y = await iste({ is: "oku", gun: 30, iz: k.iz }); setIz(y.kayitlar ?? []); } };
 
@@ -50,9 +53,9 @@ export default function Siem() {
       <Cubuk veri={v.saat} gun={gun} an={okundu} />
       <div className="ac-liste">
         <div className="ac-sekme" role="group" aria-label="Listeler">{SEKME.map((a, i) => <button key={a} type="button" aria-pressed={i === sekme} onClick={() => setSekme(i)}>{a}</button>)}</div>
-        {sekme === 0 && (v.uyarilar.length ? <div className="ac-tablo"><div className="ac-kay"><table><thead><tr>{["Uyarı", "Önem", "Durum", "Adres", "Kayıt", "Son görülme"].map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead><tbody>{v.uyarilar.map((x) => <tr key={x.id}><td data-ad="Uyarı" data-rol="bas"><button type="button" className="ac-ac" onClick={() => ac(x.id)}>{x.baslik}</button></td><td data-ad="Önem"><Durumu d={x.onem} /></td><td data-ad="Durum" data-rol="durum"><Durumu d={x.durum} /></td><td data-ad="Adres"><code>{x.ip}</code></td><td data-ad="Kayıt">{x.adet}</td><td data-ad="Son görülme">{zaman(x.son)}</td></tr>)}</tbody></table></div></div> : <p className="ac-yok">Henüz uyarı yok. Bir kuralın koşulu oluşunca burada görünür.</p>)}
+        {sekme === 0 && (v.uyarilar.length ? <div className="ac-tablo"><div className="ac-kay"><table><thead><tr>{["Uyarı", "Önem", "Durum", "Adres", "Kayıt", "Son görülme"].map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead><tbody>{v.uyarilar.map((x) => <tr key={x.id}><td data-ad="Uyarı" data-rol="bas"><button type="button" className="ac-ac" onClick={() => ac(x.id)}>{x.baslik}</button>{sahte(x.iz) && <small className="si-dnm">Deneme</small>}</td><td data-ad="Önem"><Durumu d={x.onem} /></td><td data-ad="Durum" data-rol="durum"><Durumu d={x.durum} /></td><td data-ad="Adres"><code>{x.ip}</code></td><td data-ad="Kayıt">{x.adet}</td><td data-ad="Son görülme">{zaman(x.son)}</td></tr>)}</tbody></table></div></div> : <p className="ac-yok">Henüz uyarı yok. Bir kuralın koşulu oluşunca burada görünür.</p>)}
         {sekme === 1 && <Kayitlar l={v.kayitlar} />}
-        {sekme === 2 && <ul className="si-kural">{v.kurallar.map((k) => <li key={k.kod}><div><h3>{k.ad}</h3><p>{k.kosul}</p></div><Durumu d={k.onem} /><button type="button" role="switch" aria-checked={k.etkin} aria-label={`${k.ad} kuralı`} className="ac-anahtar" onClick={() => yap({ is: "kural", kod: k.kod, etkin: !k.etkin })} /></li>)}</ul>}
+        {sekme === 2 && <><div className="si-dene"><p>Yedi saldırı örneği gerçek veritabanına yazılır ve kurallardan geçirilir. Uyarılar &quot;Deneme&quot; etiketiyle listeye düşer, sayılara katılmaz.</p><div><button type="button" className="ac-dugme ana" disabled={dene} onClick={sina}>{dene ? "Kurallar deneniyor" : "Kuralları deneyin"}</button>{(sinav || v.uyarilar.some((x) => sahte(x.iz))) && <button type="button" className="ac-dugme" disabled={dene} onClick={async () => { if (await yap({ is: "deneme-sil" })) setSinav(null); }}>Deneme kayıtlarını silin</button>}</div>{sinav && <p role="status"><b>{sinav.filter((x) => x.oldu).length} / {sinav.length} kural uyarı verdi.</b>{sinav.some((x) => !x.oldu) && ` Vermeyenler: ${sinav.filter((x) => !x.oldu).map((x) => x.ad).join(", ")}.`} {sinav.every((x) => x.oldu) && <button type="button" className="si-git" onClick={() => setSekme(0)}>Uyarıları görün</button>}</p>}</div><ul className="si-kural">{v.kurallar.map((k) => <li key={k.kod}><div><h3>{k.ad}</h3><p>{k.kosul}</p></div><Durumu d={k.onem} /><button type="button" role="switch" aria-checked={k.etkin} aria-label={`${k.ad} kuralı`} className="ac-anahtar" onClick={() => yap({ is: "kural", kod: k.kod, etkin: !k.etkin })} /></li>)}</ul></>}
         {sekme === 3 && <div className="si-kaynak">
           <ul>{[...new Set(Object.values(TUR).map((t) => t.kaynak))].map((a) => { const l = v.kaynak.filter((k) => TUR[k.tur].kaynak === a), n = l.reduce((t, k) => t + k.adet, 0); return <li key={a}><strong>{a}</strong><span>{n ? `${sayi(n)} kayıt, sonuncusu ${zaman(Math.max(...l.map((k) => k.son)))}` : "Henüz kayıt yok"}</span></li>; })}</ul>
           <h2>Etkin tuzaklar</h2><p>Sitede bulunmayan bu adreslere yalnızca açık arayanlar gider. Hepsi sıradan bir &quot;bulunamadı&quot; yanıtı döner.</p>
@@ -87,7 +90,7 @@ function Kayitlar({ l }: { l: Kayit[] }) {
   const g = l.filter((x) => (!t || x.tur === t) && (!k || [TUR[x.tur].ad, x.ip, x.ulke, x.hedef, x.ajan].some((h) => h.toLocaleLowerCase("tr").includes(k))));
   return (
     <div className="ac-tablo"><div className="ac-arac"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Adres, hedef ya da tarayıcı" aria-label="Kayıtlarda arayın" /><select value={t} onChange={(e) => setT(e.target.value)} aria-label="Kayıt türü seçin"><option value="">Tür: hepsi</option>{(Object.keys(TUR) as Tur[]).map((x) => <option key={x} value={x}>{TUR[x].ad}</option>)}</select></div>
-      {g.length ? <div className="ac-kay"><table><thead><tr>{["Olay", "Önem", "Adres", "Ülke", "Ayrıntı", "Zaman"].map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead><tbody>{g.map((x) => <tr key={x.id}><td data-ad="Olay" data-rol="bas">{TUR[x.tur].ad}</td><td data-ad="Önem" data-rol="durum"><Durumu d={TUR[x.tur].onem} /></td><td data-ad="Adres"><code>{x.ip}</code></td><td data-ad="Ülke">{x.ulke || "Bilinmiyor"}</td><td data-ad="Ayrıntı">{x.hedef || "Yok"}<small className="si-ajan">{x.ajan}</small></td><td data-ad="Zaman">{zaman(x.zaman)}</td></tr>)}</tbody></table></div> : <p className="ac-yok">{l.length ? "Eşleşen kayıt yok. Aramayı kısaltın ya da süzgeci kaldırın." : "Bu sürede kayıt yok."}</p>}
+      {g.length ? <div className="ac-kay"><table><thead><tr>{["Olay", "Önem", "Adres", "Ülke", "Ayrıntı", "Zaman"].map((a) => <th key={a} scope="col">{a}</th>)}</tr></thead><tbody>{g.map((x) => <tr key={x.id}><td data-ad="Olay" data-rol="bas">{TUR[x.tur].ad}{sahte(x.iz) && <small className="si-dnm">Deneme</small>}</td><td data-ad="Önem" data-rol="durum"><Durumu d={TUR[x.tur].onem} /></td><td data-ad="Adres"><code>{x.ip}</code></td><td data-ad="Ülke">{x.ulke || "Bilinmiyor"}</td><td data-ad="Ayrıntı">{x.hedef || "Yok"}<small className="si-ajan">{x.ajan}</small></td><td data-ad="Zaman">{zaman(x.zaman)}</td></tr>)}</tbody></table></div> : <p className="ac-yok">{l.length ? "Eşleşen kayıt yok. Aramayı kısaltın ya da süzgeci kaldırın." : "Bu sürede kayıt yok."}</p>}
       {l.length === 300 && <p className="si-dip">En yeni 300 kayıt gösteriliyor.</p>}</div>
   );
 }

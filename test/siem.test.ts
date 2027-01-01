@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { istemci, izle, maskele, temiz } from "../lib/siem/adres.ts";
-import { degerlendir } from "../lib/siem/kural.ts";
+import { degerlendir, KURALLAR, SENARYO, senaryoAni } from "../lib/siem/kural.ts";
 import { TUZAKLAR, type Kayit, type Tur } from "../lib/siem/tur.ts";
 
 const T0 = Date.parse("2027-01-04T09:00:00Z"), DK = 60e3; let no = 0;
@@ -56,4 +56,10 @@ test("adres maskelenir, özet geri okunamaz", () => {
 test("tuzaklar gerçek sayfalarla çakışmaz", () => {
   const gercek = ["/", "/yonetim", "/panel", "/urunler", "/cozumler", "/hizmetler", "/egitim", "/hakkimizda", "/bilgi-bankasi", "/iletisim", "/sorular", "/yol-haritasi", "/.well-known", "/robots.txt", "/sitemap.xml"];
   for (const [, , y] of TUZAKLAR) for (const x of y) assert.ok(!gercek.some((g) => g !== "/" && x.startsWith(g)), x);
+});
+test("her kuralın deneme senaryosu kendi kuralını günün her saatinde tetikler", () => {
+  for (const { kod: c } of KURALLAR) for (let s = 0; s < 24; s++) {
+    const an = senaryoAni(c, T0 + s * 60 * DK), l = SENARYO[c].map(([tur, once, iz, ulke = "TR", hedef = ""]) => ({ ...k(tur, 0, iz, { ulke, hedef }), zaman: an - once * DK }));
+    assert.ok(an <= T0 + s * 60 * DK && kod(l).includes(c), `${c} ${s}`);
+  }
 });
