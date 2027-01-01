@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Alt from "@/components/Alt";
 import Minik from "@/components/Minik";
+import Yakin from "@/components/bilgi/Yakin";
 import Ust from "@/components/Ust";
 import { DERIN, ek, konu, konuMaddeleri, madde, MADDELER } from "@/lib/bilgi";
 import { URUNLER } from "@/lib/urunler";
@@ -43,7 +44,7 @@ export default async function MaddeSayfasi({ params }: P) {
             </div>
             <aside>
               <h2>Bağlantılı maddeler</h2>
-              <svg viewBox="0 0 320 170" className="bb-yakin" aria-hidden="true">{bagli.map((y, j) => { const a = (j / bagli.length) * Math.PI * 2 - 1.2, px = 160 + Math.cos(a) * 118, py = 85 + Math.sin(a) * 62; return <g key={y.slug} style={{ animationDelay: `${j * 90}ms` }}><line x1="160" y1="85" x2={px.toFixed(1)} y2={py.toFixed(1)} /><circle cx={px.toFixed(1)} cy={py.toFixed(1)} r={x.konu === y.konu ? 9 : 6} /></g>; })}<circle cx="160" cy="85" r="15" className="orta" /></svg>
+              <Yakin ad={x.ad} liste={bagli.map((y) => ({ slug: y.slug, ad: y.ad, ayni: y.konu === x.konu }))} />
               <ul>{bagli.map((y) => <li key={y.slug}><Link href={`/bilgi-bankasi/${y.slug}`}><strong>{y.ad}</strong>{konu(y.konu)!.ad}</Link></li>)}</ul>
               {urun.length > 0 && <><h2>İlgili ürünler</h2><ul className="bb-urun">{urun.map((u) => <li key={u.slug}><Link href={`/urunler/${u.slug}`}><Minik slug={u.slug} /><span><strong>{u.ad}</strong>{u.tur}</span></Link></li>)}</ul></>}
             </aside>
