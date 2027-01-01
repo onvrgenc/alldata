@@ -9,6 +9,7 @@ import Logo from "@/components/Logo";
 import Tarayici from "@/components/Tarayici";
 import { BOLUMLER, GRUPLAR, SITE_PUAN, type Bolum } from "@/lib/center";
 import { useHafiza } from "./Durum";
+import Siem from "./Siem";
 import { Dagilim, Harita, Hatlar, Isi, Portlar, Saatlik } from "./Gorsel";
 import Tablo, { Durumu } from "./Tablo";
 
@@ -38,8 +39,8 @@ export default function Center({ yol }: { yol: string }) {
           <button type="button" className="ac-ara-ac" onClick={() => setAra(true)}><Ikon ad="ara" /><span>Bütün panelde arayın</span><kbd>Ctrl K</kbd></button>
           <form action={cikis}><button type="submit" className="ac-cik">Çıkış yapın</button></form>
         </header>
-        {yol !== "scanner" && <p className="ac-ornek"><b>Örnek veri.</b> Bu bölüm tasarım aşamasında. Yaptığınız değişiklikler sayfa yenilenince silinir.</p>}
-        <main id="icerik">{yol === "scanner" ? <div className="ac-tarayici"><Tarayici /></div> : <Icerik key={yol} b={b} />}</main>
+        {yol !== "scanner" && yol !== "siem" && <p className="ac-ornek"><b>Örnek veri.</b> Bu bölüm tasarım aşamasında. Yaptığınız değişiklikler sayfa yenilenince silinir.</p>}
+        <main id="icerik">{yol === "scanner" ? <div className="ac-tarayici"><Tarayici /></div> : yol === "siem" ? <Siem /> : <Icerik key={yol} b={b} />}</main>
       </div>
       {ara && <Arama kapat={() => setAra(false)} />}
     </div>

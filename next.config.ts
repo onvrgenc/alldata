@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { TUZAKLAR } from "./lib/siem/tur";
 
 /* Sayfalar durağan üretildiği için Next.js'in satır içi betikleri nonce alamaz; bu yüzden 'unsafe-inline' gerekir. Dış kaynak ve çerçeve kapalıdır. */
 const CSP = [
@@ -21,6 +22,9 @@ const config: NextConfig = {
     const urun = [["sur", "ad-waf"], ["gecit", "ad-firewall"], ["omurga", "ad-switch"], ["tarama", "ad-scanner"]].map(([a, b]) => ({ source: `/urunler/${a}`, destination: `/urunler/${b}`, permanent: true }));
     const cozum = ["belediyeler", "universiteler", "hastaneler", "tasra-teskilatlari", "sirketler"].map((a) => ({ source: `/cozumler/${a}`, destination: "/cozumler", permanent: true }));
     return [...urun, ...cozum, { source: "/kurulum", destination: "/sorular", permanent: true }];
+  },
+  async rewrites() {
+    return { beforeFiles: TUZAKLAR.flatMap(([k, , yol]) => yol.map((source) => ({ source, destination: `/tuzak/${k}` }))), afterFiles: [], fallback: [] };
   },
   async headers() {
     return [

@@ -1,4 +1,5 @@
 import { panelIstegi } from "@/lib/istek";
+import { kaydet } from "@/lib/siem/depo";
 import { icTara, type GirisBilgisi } from "@/lib/tarama/icTara";
 import { onayBak } from "@/lib/tarama/onay";
 import { tara } from "@/lib/tarama/tara";
@@ -29,7 +30,7 @@ export async function POST(istek: Request) {
   const giris = girisOku(g?.giris);
   if (g?.giris !== undefined && (!derin || !giris)) return Response.json({ hata: "Giriş adresini ve bilgilerini eksiksiz yazın." }, { status: 400 });
   const kod = new TextEncoder(); let kapali = false;
-  suren++;
+  suren++; kaydet("tarama", istek.headers, `${alan} (${giris ? "oturumlu" : derin ? "derin" : "dış"})`);
   const akis = new ReadableStream({
     async start(c) {
       const yay = (o: Olay) => { if (!kapali) try { c.enqueue(kod.encode(`${JSON.stringify(o)}\n`)); } catch { kapali = true; } };

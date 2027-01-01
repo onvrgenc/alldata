@@ -24,6 +24,8 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 - `components/Foto.tsx`, `public/urun`: ürün prototip görselleri; 3 boyutlu kaynakları `gorsel-kaynak` klasöründe
 - `app/stil.css`: bütün stiller, renkler en üstte tanımlı
 
+- `lib/siem`: AD SIEM. `tur.ts` kayıt biçimi ve tuzak adresleri, `kural.ts` ilişki kuralları, `adres.ts` adres maskeleme, `depo.ts` veritabanı. Postgres bağlantısı `DATABASE_URL` ortam değişkeninden okunur, yoksa kayıt tutulmaz. Tam IP, kullanıcı adı ve parola kaydedilmez.
+
 ## Kurallar
 
 - Sitede belgesi olmayan sertifika, müşteri veya sayı yazılmaz.

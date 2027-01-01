@@ -18,6 +18,7 @@ function ayar() {
   return anahtar.deger;
 }
 export const panelHazir = () => ayar() !== null;
+export const panelAnahtari = ayar;
 
 /* Alan adına özel onay kodu. Panel parolası değişirse kodlar da değişir. */
 export function onayKodu(kok: string) {

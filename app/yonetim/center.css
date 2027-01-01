@@ -85,3 +85,13 @@
 @media (prefers-reduced-motion: reduce) { .ac-cekmece[open] { animation: none; } .ac-yan, .ac-anahtar, .ac-anahtar::after { transition: none; } }
 @media print { .ac { display: block; } .ac-yan, .ac-ust, .ac-ornek, .ac-perde { display: none; } .ac-tarayici { padding: 0; background: #fff; } }
 .ac main .ac-cekmece header { flex-wrap: nowrap; margin-bottom: 20px; } .ac main .ac-cekmece h2 { font-size: 1.3rem; }
+/* AD SIEM, gerçek veri */
+.si-arac { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 0 var(--ic) 20px; } .si-arac .ac-sec button { font-family: inherit; font-size: 1rem; } .si-arac p { margin-left: auto; color: var(--metin-2); }
+.si-hata { margin: 0 var(--ic) 18px; color: var(--kirmizi); font-weight: 500; } .si-bos { padding: 10px var(--ic) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.si-grafik { padding: 24px var(--ic) 28px; } .si-grafik .ac-cubuk { height: 150px; }
+.si-kur { padding: 0 var(--ic) 60px; max-width: 760px; } .si-kur ol { list-style: decimal; padding-left: 1.3em; margin-top: 14px; display: grid; gap: 7px; }
+.si-kural { margin-top: 6px; } .si-kural li { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px 22px; align-items: center; padding: 15px 0; border-top: 1px solid var(--cizgi); } .si-kural h3 { font-size: 1.05rem; } .si-kural p, .si-kaynak > p, .si-kaynak li span { color: var(--metin-2); }
+.si-kaynak ul li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 13px 0; border-top: 1px solid var(--cizgi); } .si-kaynak h2 { margin-top: 30px; } .si-kaynak > p { max-width: 74ch; margin-top: 5px; } .si-kaynak dl { margin: 12px 0 0; } .si-kaynak dl div { display: grid; grid-template-columns: 240px 1fr; gap: 4px 18px; padding: 10px 0; border-top: 1px solid var(--cizgi); } .si-kaynak dd { display: flex; flex-wrap: wrap; gap: 4px 16px; } .si-kaynak .ac-eylem { margin-top: 24px; }
+.ac small.si-ajan { display: block; overflow-wrap: anywhere; max-width: 46ch; } .si-dip { margin-top: 12px; color: var(--metin-2); }
+@media (max-width: 760px) { .si-kaynak dl div { grid-template-columns: 1fr; } .si-kural li { grid-template-columns: 1fr auto; } .si-kural li div { grid-column: 1 / -1; } .si-arac p { margin-left: 0; } }
+.si-iz.ac-iz li { grid-template-columns: 1fr auto; } .si-iz.ac-iz li { display: grid; gap: 2px 16px; padding: 9px 0; border-top: 1px solid var(--cizgi); } .si-iz.ac-iz li::before, .si-iz.ac-iz li::after, .si-iz.ac-iz time::after, .si-iz.ac-iz span::before, .si-iz.ac-iz time::before, .si-iz.ac-iz span::after { content: none; } .si-iz.ac-iz time { order: 2; color: var(--metin-2); white-space: nowrap; } .si-iz.ac-iz span { padding: 0; border: 0; } .si-ozet { margin-bottom: 16px; }
