@@ -47,7 +47,7 @@ export function Kullanicilar({ ben }: { ben: Ben }) {
   if (!v) return <>{bas}<Okunuyor hata={hata} yenile={yenile} /></>;
   const yer = (s: number | null) => (s === null ? "Merkez" : v.subeler.find((x) => x.id === s)?.ad ?? "Şube"), u = v.kullanicilar.find((x) => x.id === sec), ben_ = u?.id === v.ben;
   const kapat = () => { setSec(null); setEkle(false); setBag(null); };
-  const sekmeler = v.merkez ? ["Kişiler", "Şubeler", ...(ben.platform ? [] : ["Destek erişimi"]), "Giriş kuralı"] : ["Kişiler"], ad = sekmeler[sekme], bekleyen = v.destek.filter((d) => d.durum === "Bekliyor").length;
+  const sekmeler = v.merkez ? ["Kişiler", "Şubeler", ...(ben.platform ? [] : ["Destek erişimi"]), "Giriş kuralı", "Kurum verisi"] : ["Kişiler"], ad = sekmeler[sekme], bekleyen = v.destek.filter((d) => d.durum === "Bekliyor").length;
   const pencere = sec !== null || ekle;
   async function gonder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget), s = f.get("sube"), g = { rol: f.get("rol"), sube: s ? Number(s) : null };
@@ -73,6 +73,7 @@ export function Kullanicilar({ ben }: { ben: Ben }) {
         {ad === "Destek erişimi" && <div className="yo-dar"><p>AllData görevlisi panelinize yalnızca siz onay verirseniz, istekte yazan süre boyunca girebilir. Yaptığı her işlem denetim kaydına yazılır. Kullanıcı ekleyemez, kayıt silemez.</p>
           {v.destek.length ? <ul className="yo-liste">{v.destek.map((d) => { const acik = d.durum === "Onaylandı" && (d.biter ?? 0) > Date.now(); return <li key={d.id}><div><b>{d.neden}</b><small>{d.isteyen}, {zaman(d.olustu)}, {d.saat} saatlik erişim</small><Durumu d={d.durum === "Onaylandı" && !acik ? "Süresi doldu" : d.durum} />{acik && <small>{zaman(d.biter!)} saatinde kapanır. Onaylayan: {d.karar_veren}</small>}</div>
             {d.durum === "Bekliyor" ? <span className="yo-onay"><button type="button" className="ac-dugme ana" disabled={bekle} onClick={() => void yap({ is: "destek-karar", id: d.id, onay: true }, "Erişim açıldı.")}>{d.saat} saat için onaylayın</button><button type="button" className="ac-dugme" disabled={bekle} onClick={() => void yap({ is: "destek-karar", id: d.id, onay: false }, "İstek reddedildi.")}>Reddedin</button></span> : acik && <button type="button" className="ac-dugme sil" disabled={bekle} onClick={() => void yap({ is: "destek-bitir", id: d.id }, "Erişim kapatıldı.")}>Erişimi hemen kapatın</button>}</li>; })}</ul> : <p className="ac-yok">AllData henüz erişim istemedi.</p>}</div>}
+        {ad === "Kurum verisi" && <div className="yo-dar"><p>Kurumunuzun kullanıcıları, kayıtları, uyarıları ve denetim kaydı tek dosyada iner. Parolalar ve doğrulama anahtarları dosyada yer almaz. Dosyayı güvenli bir yerde saklayın.</p><Indir /></div>}
         {ad === "Giriş kuralı" && <div className="yo-dar"><ul className="yo-liste"><li><div><b>İki adımlı doğrulama zorunlu</b><small>Açıkken, doğrulamayı kurmayan kullanıcı panelde yalnızca kendi hesabını açabilir.</small></div><button type="button" role="switch" aria-checked={v.mfaZorunlu} aria-label="İki adımlı doğrulama zorunlu" className="ac-anahtar" disabled={bekle} onClick={() => void yap({ is: "mfa-zorunlu", etkin: !v.mfaZorunlu }, "Kural kaydedildi.")} /></li></ul></div>}
       </div>
       {pencere && <Cekmece ad={u ? u.ad : "Kullanıcı ekleyin"} kapat={() => { kapat(); temizle(); }}>
@@ -88,6 +89,17 @@ export function Kullanicilar({ ben }: { ben: Ben }) {
       </Cekmece>}
     </>
   );
+}
+
+function Indir() {
+  const [d, setD] = useState("");
+  return <><button type="button" className="ac-dugme ana" disabled={d === "Dosya hazırlanıyor"} onClick={async () => {
+    setD("Dosya hazırlanıyor");
+    try {
+      const r = await fetch("/yonetim/veri/disari", { method: "POST" }); if (!r.ok) { setD((await r.json()).hata); return; }
+      const a = document.createElement("a"), u = URL.createObjectURL(await r.blob()); a.href = u; a.download = "alldata-kurum-verisi.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10e3); setD("Dosya indirildi.");
+    } catch { setD("Dosya indirilemedi. Yeniden deneyin."); }
+  }}>Kurum verisini indirin</button><p role="status">{d}</p></>;
 }
 
 /* ---- Hesabım ---- */
@@ -132,7 +144,7 @@ export function Denetim({ ben }: { ben: Ben }) {
 }
 
 /* ---- Kurumlar: yalnızca AllData kurucusu ---- */
-type U = { id: string; ad: string; tur: "bayi" | "musteri"; durum: string; olustu: number; kisi: number; girdi: boolean; destek: { id: number; neden: string; saat: number; durum: string; biter: number | null } | null };
+type U = { id: string; ad: string; tur: "bayi" | "musteri"; durum: string; olustu: number; kisi: number; girdi: boolean; sakla: number; silinecek: number | null; destek: { id: number; neden: string; saat: number; durum: string; biter: number | null } | null };
 export function Kurumlar() {
   const { v, hata, not_, bekle, yenile, yap, temizle } = useVeri<{ kurumlar: U[] }>("kurum-oku"), [sec, setSec] = useState<string | null>(null), [ekle, setEkle] = useState(false), [bag, setBag] = useState<{ yol: string; kime: string } | null>(null);
   const bas = <Bas ad="Kurumlar">Hizmet verilen kurumlar. Her kurumun kullanıcıları, kayıtları ve kuralları ayrıdır. İçeriğini ancak kurum destek erişimini onaylarsa görürsünüz.</Bas>;
@@ -144,7 +156,7 @@ export function Kurumlar() {
       {bas}
       <div className="ac-liste">{!pencere && <Haber hata={hata} not_={not_} />}
         <div className="yo-ust"><p>{v.kurumlar.length} kurum</p><button type="button" className="ac-dugme ana" onClick={() => { temizle(); setEkle(true); }}>Kurum açın</button></div>
-        {v.kurumlar.length ? <Liste bas={["Kurum", "Tür", "Kullanıcı", "Açılış", "Durum", "Destek erişimi"]}>{v.kurumlar.map((x) => <tr key={x.id}><td data-ad="Kurum" data-rol="bas"><button type="button" className="ac-ac" onClick={() => { temizle(); setSec(x.id); }}>{x.ad}</button></td><td data-ad="Tür">{x.tur === "bayi" ? "Bayi" : "Müşteri"}</td><td data-ad="Kullanıcı">{x.kisi}</td><td data-ad="Açılış">{new Date(x.olustu).toLocaleDateString("tr-TR")}</td><td data-ad="Durum" data-rol="durum"><Durumu d={x.durum} /></td><td data-ad="Destek erişimi">{x.destek ? (x.destek.durum === "Bekliyor" ? "Onay bekliyor" : `${zaman(x.destek.biter!)} saatine kadar`) : "Yok"}</td></tr>)}</Liste> : <p className="ac-yok">Henüz kurum yok. Sözleşmesi yapılan ilk kurumu buradan açın.</p>}</div>
+        {v.kurumlar.length ? <Liste bas={["Kurum", "Tür", "Kullanıcı", "Açılış", "Durum", "Destek erişimi"]}>{v.kurumlar.map((x) => <tr key={x.id}><td data-ad="Kurum" data-rol="bas"><button type="button" className="ac-ac" onClick={() => { temizle(); setSec(x.id); }}>{x.ad}</button></td><td data-ad="Tür">{x.tur === "bayi" ? "Bayi" : "Müşteri"}</td><td data-ad="Kullanıcı">{x.kisi}</td><td data-ad="Açılış">{new Date(x.olustu).toLocaleDateString("tr-TR")}</td><td data-ad="Durum" data-rol="durum"><Durumu d={x.silinecek ? "Ayrılıyor" : x.durum} /></td><td data-ad="Destek erişimi">{x.destek ? (x.destek.durum === "Bekliyor" ? "Onay bekliyor" : `${zaman(x.destek.biter!)} saatine kadar`) : "Yok"}</td></tr>)}</Liste> : <p className="ac-yok">Henüz kurum yok. Sözleşmesi yapılan ilk kurumu buradan açın.</p>}</div>
       {pencere && <Cekmece ad={u ? u.ad : "Kurum açın"} kapat={() => { kapat(); temizle(); }}><Haber hata={hata} not_={not_} />
         {bag ? <Baglanti {...bag} /> : !u ? <form className="ac-form" onSubmit={ac}>
           <label>Kurum adı<input name="kurum" required minLength={2} maxLength={120} autoComplete="off" /></label><label>Tür<select name="tur"><option value="musteri">Müşteri</option><option value="bayi">Bayi</option></select></label>
@@ -152,6 +164,8 @@ export function Kurumlar() {
           <p>Diğer kullanıcıları ve şubeleri kurumun yöneticisi kendisi ekler.</p><button className="ac-dugme ana" disabled={bekle}>Kurumu açın ve bağlantı oluşturun</button></form> : <>
           {u.durum === "Etkin" && <section className="yo-destek"><h3>Destek erişimi</h3>
             {u.destek?.durum === "Onaylandı" ? <><p>Kurum onayladı. Erişim {zaman(u.destek.biter!)} saatinde kapanır.</p><button type="button" className="ac-dugme ana" disabled={bekle} onClick={async () => { if (await yap({ is: "destek-gec", id: u.destek!.id })) location.assign("/yonetim/siem"); }}>Kurumun paneline girin</button></> : u.destek ? <p>İsteğiniz kurumun yöneticisinin onayını bekliyor: {u.destek.neden}</p> : <form className="ac-form" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); await yap({ is: "destek-iste", kurum: u.id, neden: f.get("neden"), saat: Number(f.get("saat")) }, "İstek gönderildi. Kurum onaylayınca panele girebilirsiniz."); }}><label>Neden gerekiyor?<input name="neden" required minLength={5} maxLength={300} autoComplete="off" /></label><label>Süre<select name="saat" defaultValue="4"><option value="1">1 saat</option><option value="4">4 saat</option><option value="8">8 saat</option><option value="24">24 saat</option></select></label><button className="ac-dugme ana" disabled={bekle}>Erişim isteyin</button></form>}</section>}
+          <section className="yo-destek yo-ek"><h3>Kayıt saklama süresi</h3><div className="ac-sec" role="group" aria-label="Saklama süresi">{([[30, "30 gün"], [180, "6 ay"], [730, "2 yıl"]] as const).map(([g, a]) => <button key={g} type="button" aria-pressed={u.sakla === g} disabled={bekle || u.sakla === g} onClick={() => void yap({ is: "kurum-sakla", kurum: u.id, gun: g }, "Saklama süresi değişti.")}>{a}</button>)}</div><p>Kısaltırsanız eski kayıtlar bir sonraki bakımda silinir.</p></section>
+          <section className="yo-destek yo-ek"><h3>Ayrılma</h3>{u.silinecek ? <><p>Bütün verisi {new Date(u.silinecek).toLocaleDateString("tr-TR")} tarihinde kalıcı silinecek. O güne kadar kurum girip verisini indirebilir.</p><button type="button" className="ac-dugme" disabled={bekle} onClick={() => void yap({ is: "kurum-ayril", kurum: u.id, geri: true }, "Ayrılma durduruldu.")}>Ayrılmayı durdurun</button></> : <><p>Kurum 30 gün boyunca verisini indirebilir, sonra her şeyi kalıcı silinir.</p><Onayli ad="Ayrılmayı başlatın" soru="Evet, 30 günlük süreyi başlatın" bekle={bekle} yap={() => void yap({ is: "kurum-ayril", kurum: u.id }, "Ayrılma süreci başladı.")} /></>}</section>
           <div className="ac-eylem">{!u.girdi && <button type="button" className="ac-dugme" disabled={bekle} onClick={async () => { const y = await yap<{ baglanti: string }>({ is: "kurum-baglanti", kurum: u.id }); if (y) setBag({ yol: y.baglanti, kime: "yönetici" }); }}>İlk daveti yenileyin</button>}
             {u.durum === "Etkin" ? <Onayli ad="Hizmeti askıya alın" soru="Evet, kurumun girişini kapatın" bekle={bekle} yap={() => void yap({ is: "kurum-durum", kurum: u.id, aski: true }, "Kurum askıya alındı.")} /> : <button type="button" className="ac-dugme ana" disabled={bekle} onClick={() => void yap({ is: "kurum-durum", kurum: u.id, aski: false }, "Kurum yeniden açıldı.")}>Hizmeti yeniden açın</button>}</div></>}
       </Cekmece>}

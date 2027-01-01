@@ -112,3 +112,4 @@
 .ac-anahtar:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 900px) { .ac-ben { display: none; } .yo-hesap { grid-template-columns: minmax(0, 1fr); } .ac-ust > strong { max-width: 40vw; } }
 @media (max-width: 680px) { .ac-tablo td:empty { display: none; } }
+.yo-ek { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--cizgi); } .yo-ek .ac-sec { margin-bottom: 10px; } .yo-ek .ac-sec button { font-family: inherit; font-size: 1rem; }

@@ -47,13 +47,14 @@ export async function kurumda<T>(k: { kurum: string; sube: number | null }, f: (
 }
 
 /* ---- Şema. Her sürüm bir kez, sırayla ve tek işlemde çalışır. ---- */
-const SURUM = 1;
+const SURUM = 2;
 async function kur(sql: Sql) {
   await sql.begin(async (t) => {
     await t`select pg_advisory_xact_lock(71012027)`;
     await t`create table if not exists sema (surum int primary key)`;
     const [{ s }] = await t`select coalesce(max(surum), 0)::int s from sema`;
     if (s < 1) await t.unsafe(SEMA1);
+    if (s < 2) await t.unsafe("alter table kurum add column sakla_gun int not null default 30 check (sakla_gun in (30, 180, 730)), add column silinecek timestamptz");
     if (s < SURUM) await t`insert into sema values (${SURUM})`;
   });
 }

@@ -20,7 +20,7 @@ export type Bolum = {
 export type Ton = "kotu" | "uyari" | "iyi" | "bilgi";
 const TON: Record<Ton, string[]> = {
   kotu: ["Kritik", "Yüksek", "Arızalı", "Kesik", "Engellendi", "Reddedildi", "Süresi doldu", "Tıkladı", "Başarısız", "Kilitli", "Engelle", "Yanıt yok", "Kapalı"],
-  uyari: ["Orta", "Onay bekliyor", "Uyarı", "İnceleniyor", "Bekliyor", "Yavaş", "Karantinada", "Yeni", "Açık", "Taslak", "Hazırlanıyor", "Askıda", "Sınırla", "Sürüyor", "Eski sürüm", "Davetli"],
+  uyari: ["Orta", "Onay bekliyor", "Uyarı", "İnceleniyor", "Bekliyor", "Yavaş", "Karantinada", "Yeni", "Açık", "Taslak", "Hazırlanıyor", "Askıda", "Sınırla", "Sürüyor", "Eski sürüm", "Davetli", "Ayrılıyor"],
   iyi: ["Çalışıyor", "Çözüldü", "Düzeltildi", "Onaylı", "Bağlı", "İzin ver", "Hazır", "Başarılı", "Tamamlandı", "Bildirdi", "Etkin", "Güncel", "Temiz", "Gönderildi", "Onaylandı"],
   bilgi: [],
 };
@@ -67,7 +67,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
     { yol: "varliklar", ad: "Varlıklar", ikon: "varlik", ozet: "Kurumun sunucu, uygulama ve ağ cihazlarının tek listesi.",
       sayi: [["Toplam varlık", "543"], ["İnternete açık", "14"], ["Sahibi belirsiz", "6"], ["Destek süresi biten", "3"]],
       tablo: [{ ad: "Varlıklar", suz: 1, ekle: "Varlık ekleyin", kolon: [["Ad", "kod"], ["Tür"], ["Adres", "kod"], ["Sorumlu birim"], ["Önem"], ["Durum", "durum"]], satir: [
-        ["www.kurum.example", "Web sitesi", "192.0.2.10", "Kurumsal iletişim", "Yüksek önem", "Çalışıyor"], ["basvuru.kurum.example", "Web sitesi", "192.0.2.14", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["db-01", "Sunucu", "10.20.1.11", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["dosya-02", "Sunucu", "10.20.1.24", "Bilgi işlem", "Normal", "Eski sürüm", "Davetli"], ["sw-kat3", "Anahtar", "10.20.0.13", "Ağ ekibi", "Normal", "Yanıt yok", "Kapalı"], ["fw-merkez", "Güvenlik duvarı", "10.20.0.1", "Ağ ekibi", "Yüksek önem", "Çalışıyor"], ["yazici-muh-1", "Yazıcı", "10.20.6.40", "Muhasebe", "Normal", "Eski sürüm", "Davetli"],
+        ["www.kurum.example", "Web sitesi", "192.0.2.10", "Kurumsal iletişim", "Yüksek önem", "Çalışıyor"], ["basvuru.kurum.example", "Web sitesi", "192.0.2.14", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["db-01", "Sunucu", "10.20.1.11", "Bilgi işlem", "Yüksek önem", "Çalışıyor"], ["dosya-02", "Sunucu", "10.20.1.24", "Bilgi işlem", "Normal", "Eski sürüm", "Davetli", "Ayrılıyor"], ["sw-kat3", "Anahtar", "10.20.0.13", "Ağ ekibi", "Normal", "Yanıt yok", "Kapalı"], ["fw-merkez", "Güvenlik duvarı", "10.20.0.1", "Ağ ekibi", "Yüksek önem", "Çalışıyor"], ["yazici-muh-1", "Yazıcı", "10.20.6.40", "Muhasebe", "Normal", "Eski sürüm", "Davetli", "Ayrılıyor"],
       ] }] },
   ] },
   { ad: "Web güvenliği", bolum: [
@@ -113,7 +113,7 @@ export const GRUPLAR: { ad: string; bolum: Bolum[] }[] = [
   { ad: "Ağ altyapısı", bolum: [
     { yol: "switch", ad: "AD Switch", ikon: "switch", ozet: "Kenar ve omurga anahtarları, port durumu.", ozel: "portlar",
       sayi: [["Anahtar", "38"], ["Kullanılan port", "1.106"], ["Arızalı", "1"], ["Güncelleme bekleyen", "4"]],
-      tablo: [{ ad: "Anahtarlar", suz: 4, ekle: "Anahtar ekleyin", kolon: [["Anahtar", "kod"], ["Konum"], ["Port"], ["Yazılım", "kod"], ["Durum", "durum"]], satir: [["sw-omurga-1", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-omurga-2", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-kat1", "Kat 1", "48", "4.2.1", "Çalışıyor"], ["sw-kat2", "Kat 2", "48", "4.1.8", "Eski sürüm", "Davetli"], ["sw-kat3", "Kat 3", "48", "4.2.1", "Yanıt yok", "Kapalı"], ["sw-depo", "Erzurum depo", "24", "4.1.8", "Eski sürüm"]] }] },
+      tablo: [{ ad: "Anahtarlar", suz: 4, ekle: "Anahtar ekleyin", kolon: [["Anahtar", "kod"], ["Konum"], ["Port"], ["Yazılım", "kod"], ["Durum", "durum"]], satir: [["sw-omurga-1", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-omurga-2", "Sistem odası", "24", "4.2.1", "Çalışıyor"], ["sw-kat1", "Kat 1", "48", "4.2.1", "Çalışıyor"], ["sw-kat2", "Kat 2", "48", "4.1.8", "Eski sürüm", "Davetli", "Ayrılıyor"], ["sw-kat3", "Kat 3", "48", "4.2.1", "Yanıt yok", "Kapalı"], ["sw-depo", "Erzurum depo", "24", "4.1.8", "Eski sürüm"]] }] },
     { yol: "wifi", ad: "AD Wi-Fi", ikon: "wifi", ozet: "Kablosuz ağlar, erişim noktaları ve bağlı cihazlar.",
       sayi: [["Erişim noktası", "64"], ["Bağlı cihaz", "238"], ["Misafir", "37"], ["Yoğun nokta", "2"]],
       dagilim: { ad: "Noktalara göre bağlı cihaz", veri: [["Kat 1 toplantı salonu", 52], ["Kat 2 açık ofis", 47], ["Giriş", 31], ["Kat 3 koridor", 22], ["Yemekhane", 14]] },

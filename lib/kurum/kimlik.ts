@@ -6,7 +6,7 @@ import { istemci, maskele, temiz } from "../siem/adres";
 import { imza, PLATFORM, sistem, veriVar } from "./veri";
 import type { Kim, Rol } from "./yetki";
 
-export type Kimlik = Kim & { id: number; oturum: number; ad: string; giris: string; kurum: string; kurumAd: string; subeAd: string; kurucu: boolean; platform: boolean; mfaGerek: boolean; mfa: boolean; biter: number; destekBekliyor: boolean };
+export type Kimlik = Kim & { id: number; oturum: number; ad: string; giris: string; kurum: string; kurumAd: string; subeAd: string; kurucu: boolean; platform: boolean; mfaGerek: boolean; mfa: boolean; biter: number; destekBekliyor: boolean; silinecek: number | null };
 const CEREZ = "__Host-yonetim", SAAT = 3600;
 const OMUR = { web: 8 * SAAT, android: 30 * 24 * SAAT };
 export const ozet = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -20,14 +20,14 @@ async function bul(jeton: string, tur: "web" | "android"): Promise<Kimlik | null
   if (!/^[\w-]{43}$/.test(jeton) || !veriVar()) return null;
   const h = ozet(jeton);
   const sql = await sistem();
-  const [r] = await sql`select o.id oturum, o.son, o.biter, k.id, k.ad, k.giris, k.rol, k.sube, k.kurucu, k.kurum, k.totp is not null mfa, u.ad kurum_ad, u.mfa_zorunlu, s.ad sube_ad, exists (select 1 from destek x where x.kurum = k.kurum and x.durum = 'Bekliyor') istek, d.kurum d_kurum, du.ad d_ad
+  const [r] = await sql`select o.id oturum, o.son, o.biter, k.id, k.ad, k.giris, k.rol, k.sube, k.kurucu, k.kurum, k.totp is not null mfa, u.ad kurum_ad, u.mfa_zorunlu, u.silinecek, s.ad sube_ad, exists (select 1 from destek x where x.kurum = k.kurum and x.durum = 'Bekliyor') istek, d.kurum d_kurum, du.ad d_ad
     from oturum o join kullanici k on k.id = o.kullanici join kurum u on u.id = k.kurum left join sube s on s.id = k.sube
     left join destek d on d.id = o.destek and d.durum = 'Onaylandı' and d.biter > now() and k.kurucu left join kurum du on du.id = d.kurum
     where o.hash = ${h} and o.tur = ${tur} and o.biter > now() and k.durum = 'Etkin' and u.durum = 'Etkin'`;
   if (!r) return null;
   if (Date.now() - new Date(r.son).getTime() > 5 * 60e3) await sql`update oturum set son = now() where id = ${r.oturum}`;
   const destekte = r.d_kurum !== null;
-  const k: Kimlik = { id: Number(r.id), oturum: Number(r.oturum), ad: r.ad, giris: r.giris, rol: destekte ? "operator" : (r.rol as Rol), sube: destekte || r.sube === null ? null : Number(r.sube), subeAd: destekte ? "" : (r.sube_ad ?? ""), kurum: r.d_kurum ?? r.kurum, kurumAd: r.d_ad ?? r.kurum_ad, kurucu: r.kurucu, platform: (r.d_kurum ?? r.kurum) === PLATFORM, mfa: r.mfa, mfaGerek: r.mfa_zorunlu && !r.mfa, destekte, biter: new Date(r.biter).getTime(), destekBekliyor: r.istek && !destekte && r.rol === "yonetici" && r.sube === null };
+  const k: Kimlik = { id: Number(r.id), oturum: Number(r.oturum), ad: r.ad, giris: r.giris, rol: destekte ? "operator" : (r.rol as Rol), sube: destekte || r.sube === null ? null : Number(r.sube), subeAd: destekte ? "" : (r.sube_ad ?? ""), kurum: r.d_kurum ?? r.kurum, kurumAd: r.d_ad ?? r.kurum_ad, kurucu: r.kurucu, platform: (r.d_kurum ?? r.kurum) === PLATFORM, mfa: r.mfa, mfaGerek: r.mfa_zorunlu && !r.mfa, destekte, biter: new Date(r.biter).getTime(), destekBekliyor: r.istek && !destekte && r.rol === "yonetici" && r.sube === null, silinecek: r.silinecek && !destekte ? new Date(r.silinecek).getTime() : null };
   return k;
 }
 export async function kimlik(): Promise<Kimlik | null> { const c = (await cookies()).get(CEREZ)?.value; return c ? bul(c, "web") : null; }

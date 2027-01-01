@@ -17,7 +17,7 @@ export async function siemIslem(istek: Request, k: Kimlik): Promise<Response> {
   try {
     switch (is) {
       case "oku": {
-        const v = await oku(k, [1, 7, 30].includes(g.gun as number) ? (g.gun as number) : 1, typeof g.iz === "string" && /^[0-9a-f]{16}$/.test(g.iz) ? g.iz : "");
+        const v = await oku(k, [1, 7, 30, 180, 730].includes(g.gun as number) ? (g.gun as number) : 1, typeof g.iz === "string" && /^[0-9a-f]{16}$/.test(g.iz) ? g.iz : "");
         return Response.json({ ...v, kim: { ad: k.ad, kurum: k.kurumAd, sube: k.subeAd, rol: ROLLER[k.rol], uyari: izinli(k, "uyari"), kural: izinli(k, "kural"), sil: izinli(k, "sil"), platform: k.platform } }, { headers: yok });
       }
       case "durum": {

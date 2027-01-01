@@ -8,8 +8,11 @@ import { degerlendir, KAPALI_BASLAYAN, KURALLAR } from "./kural";
 import { TUR, type Kayit, type Kural, type Tur, type Uyari, type UyariDurum } from "./tur";
 
 /* AD SIEM deposu. Her kurumun kayıtları, uyarıları ve kuralları ayrıdır; ayrımı kurumda() ile veritabanı zorlar. */
-export const SAKLA_GUN = 30, EN_COK = 200_000;
+/* Saklama süresi kurumun paketinden gelir (kurum.sakla_gun). EN_COK, tek kurumun veritabanını doldurmasını önler. */
+export const EN_COK = 200_000;
 export type Yer = { kurum: string; sube: number | null };
+/* Gün sayısına göre grafikteki çubuk sayısı */
+const DILIM: Record<number, number> = { 1: 24, 7: 7, 30: 30, 180: 30, 730: 24 };
 const SITE: Yer = { kurum: PLATFORM, sube: null };
 
 const satir = (r: Row): Kayit => ({ id: Number(r.id), zaman: new Date(r.zaman).getTime(), tur: r.tur, iz: r.iz, ip: r.ip, ulke: r.ulke, hedef: r.hedef, ajan: r.ajan });
@@ -44,9 +47,9 @@ async function yaz(yer: Yer, k: Omit<Kayit, "id" | "zaman">) {
   if (yeniUyari) tazele(yer.kurum);
 }
 async function temizle(sql: Islem) {
-  await sql`delete from siem_kayit where zaman < now() - make_interval(days => ${SAKLA_GUN})`;
+  await sql`delete from siem_kayit where zaman < now() - make_interval(days => (select sakla_gun from kurum))`;
   await sql`delete from siem_kayit where id < (select id from siem_kayit order by id desc offset ${EN_COK} limit 1)`;
-  await sql`delete from siem_uyari where son < now() - make_interval(days => ${SAKLA_GUN})`;
+  await sql`delete from siem_uyari where son < now() - make_interval(days => (select sakla_gun from kurum))`;
 }
 
 /* Yanıt gönderildikten sonra yazar. Veritabanı çökse bile sayfa ve giriş etkilenmez. */
@@ -58,10 +61,11 @@ export function kaydet(tur: Tur, h: Headers, hedef = "", yer: Yer = SITE) {
   after(() => yaz(y, k).catch((e) => console.error("siem kaydı yazılamadı:", (e as { code?: string })?.code ?? "bilinmeyen")));
 }
 
-export type Gorunum = { sayi: { kayit: number; adres: number; tuzak: number; acik: number }; saat: number[]; kayitlar: Kayit[]; uyarilar: Uyari[]; kurallar: Kural[]; kaynak: { tur: Tur; adet: number; son: number }[] };
+export type Gorunum = { sakla: number; sayi: { kayit: number; adres: number; tuzak: number; acik: number }; saat: number[]; kayitlar: Kayit[]; uyarilar: Uyari[]; kurallar: Kural[]; kaynak: { tur: Tur; adet: number; son: number }[] };
 export const oku = (yer: Yer, gun: number, iz = ""): Promise<Gorunum> => kurumda(yer, async (sql) => {
   await temizle(sql);
-  const dilim = gun === 1 ? 24 : gun, sn = gun === 1 ? 3600 : 86400, izli = iz ? sql`and iz = ${iz}` : sql``;
+  const dilim = DILIM[gun] ?? 24, sn = (gun * 86400) / dilim, izli = iz ? sql`and iz = ${iz}` : sql``;
+  const [{ sakla_gun: sakla }] = await sql`select sakla_gun from kurum`;
   const [s] = await sql`select count(*)::int kayit, count(distinct iz)::int adres, count(*) filter (where tur = 'tuzak')::int tuzak from siem_kayit where zaman > now() - make_interval(days => ${gun})`;
   const [{ acik }] = await sql`select count(*)::int acik from siem_uyari where durum <> 'Çözüldü'`;
   const saat = Array<number>(dilim).fill(0);
@@ -70,7 +74,7 @@ export const oku = (yer: Yer, gun: number, iz = ""): Promise<Gorunum> => kurumda
   const uyarilar = (await sql`select * from siem_uyari order by (durum = 'Çözüldü'), son desc limit 200`).map((r) => ({ id: Number(r.id), kural: r.kural, baslik: r.baslik, onem: r.onem, durum: r.durum, ilk: new Date(r.ilk).getTime(), son: new Date(r.son).getTime(), adet: r.adet, iz: r.iz, ip: r.ip, ozet: r.ozet }) as Uyari);
   const kapali = await kapaliKurallar(sql);
   const kaynak = (await sql`select tur, count(*)::int adet, max(zaman) son from siem_kayit group by tur`).filter((r) => r.tur in TUR).map((r) => ({ tur: r.tur as Tur, adet: r.adet as number, son: new Date(r.son).getTime() }));
-  return { sayi: { kayit: s.kayit, adres: s.adres, tuzak: s.tuzak, acik }, saat, kayitlar, uyarilar, kurallar: KURALLAR.map((k) => ({ ...k, etkin: !kapali.has(k.kod) })), kaynak };
+  return { sakla, sayi: { kayit: s.kayit, adres: s.adres, tuzak: s.tuzak, acik }, saat, kayitlar, uyarilar, kurallar: KURALLAR.map((k) => ({ ...k, etkin: !kapali.has(k.kod) })), kaynak };
 });
 /* Uyarının başlığını döner, kurumda yoksa null */
 export async function durumYaz(yer: Yer, id: number, durum: UyariDurum): Promise<string | null> {

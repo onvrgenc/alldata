@@ -30,7 +30,7 @@ export default async function Yonetim({ params }: { params: Promise<{ yol?: stri
     );
   }
   if (!BOLUMLER.some((b) => b.yol === yol)) notFound();
-  const ben = { ad: k.ad, kurum: k.kurumAd, sube: k.subeAd, rol: k.rol, yapar: TUM.filter((i) => izinli(k, i)), platform: k.platform, kurucu: k.kurucu, destekte: k.destekte === true, mfaGerek: k.mfaGerek, destekBekliyor: k.destekBekliyor };
+  const ben = { ad: k.ad, kurum: k.kurumAd, sube: k.subeAd, rol: k.rol, yapar: TUM.filter((i) => izinli(k, i)), platform: k.platform, kurucu: k.kurucu, destekte: k.destekte === true, mfaGerek: k.mfaGerek, destekBekliyor: k.destekBekliyor, silinecek: k.silinecek };
   const acik = gruplar(ben).flatMap((g) => g.bolum);
   if (!acik.some((b) => b.yol === yol)) redirect(k.mfaGerek ? "/yonetim/hesap" : k.platform ? "/yonetim" : "/yonetim/siem");
   return <Center yol={yol} ben={ben} />;

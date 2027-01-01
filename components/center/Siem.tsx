@@ -7,7 +7,7 @@ import { iste, saatYaz, zaman } from "./ortak";
 import { Cekmece, Durumu } from "./Tablo";
 
 const sayi = (n: number) => n.toLocaleString("tr-TR");
-const SURE: [number, string][] = [[1, "Son 24 saat"], [7, "Son 7 gün"], [30, "Son 30 gün"]];
+const SURE: [number, string][] = [[1, "Son 24 saat"], [7, "Son 7 gün"], [30, "Son 30 gün"], [180, "Son 6 ay"], [730, "Son 2 yıl"]];
 const SEKME = ["Uyarılar", "Kayıtlar", "Kurallar", "Kaynaklar"] as const;
 type V = Gorunum & { kim: { kurum: string; sube: string; uyari: boolean; kural: boolean; sil: boolean; platform: boolean } };
 const sor = (g: object) => iste<V>("siem", g);
@@ -26,7 +26,7 @@ export default function Siem() {
   /* Tuzak adresler alldata.com.tr üzerindedir, kurumlara gösterilmez. */
   const kurallar = v?.kurallar.filter((k) => v.kim.platform || !["SI-04", "SI-05"].includes(k.kod)) ?? [];
   const u = v?.uyarilar.find((x) => x.id === sec);
-  const ac = async (id: number) => { setSec(id); setIz(null); const k = v!.uyarilar.find((x) => x.id === id)!; if (k.iz) { const y = await sor({ is: "oku", gun: 30, iz: k.iz }); setIz(y.kayitlar ?? []); } };
+  const ac = async (id: number) => { setSec(id); setIz(null); const k = v!.uyarilar.find((x) => x.id === id)!; if (k.iz) { const y = await sor({ is: "oku", gun: v!.sakla, iz: k.iz }); setIz(y.kayitlar ?? []); } };
 
   const bas = <div className="ac-bas"><h1>AD SIEM</h1><p>{!v ? "Kayıtlar burada toplanır, kurallarla ilişkilendirilir." : v.kim.platform ? "Panelden, tarayıcıdan ve tuzak adreslerden gelen gerçek kayıtlar burada toplanır, kurallarla ilişkilendirilir." : `${v.kim.sube || v.kim.kurum} kayıtları. Şu an panel girişleri ve taramalar izleniyor, kendi cihazlarınızı ekleyebileceğiniz sürüm hazırlanıyor.`}</p></div>;
   if (!v) return <>{bas}<p className="si-bos" role="status">{hata || "Kayıtlar okunuyor"}{hata && <button type="button" className="ac-dugme" onClick={yenile}>Yeniden deneyin</button>}</p></>;
@@ -34,7 +34,7 @@ export default function Siem() {
     <>
       {bas}
       <div className="si-arac">
-        <div className="ac-sec" role="group" aria-label="Süre seçin">{SURE.map(([g, a]) => <button key={g} type="button" aria-pressed={g === gun} onClick={() => setGun(g)}>{a}</button>)}</div>
+        <div className="ac-sec" role="group" aria-label="Süre seçin">{SURE.filter(([g]) => g <= v.sakla).map(([g, a]) => <button key={g} type="button" aria-pressed={g === gun} onClick={() => setGun(g)}>{a}</button>)}</div>
         <p role="status">{bekle ? "Kayıtlar okunuyor" : `Son okuma ${saatYaz(okundu)}`}</p>
         <button type="button" className="ac-dugme" disabled={bekle} onClick={yenile}>Yenileyin</button>
       </div>
@@ -50,7 +50,7 @@ export default function Siem() {
           <ul>{[...new Set(Object.values(TUR).map((t) => t.kaynak))].filter((a) => v.kim.platform || (a !== "Tuzak adresler" && a !== "AD Center")).map((a) => { const l = v.kaynak.filter((k) => TUR[k.tur].kaynak === a), n = l.reduce((t, k) => t + k.adet, 0); return <li key={a}><strong>{a}</strong><span>{n ? `${sayi(n)} kayıt, sonuncusu ${zaman(Math.max(...l.map((k) => k.son)))}` : "Henüz kayıt yok"}</span></li>; })}</ul>
           {v.kim.platform && <><h2>Etkin tuzaklar</h2><p>Sitede bulunmayan bu adreslere yalnızca açık arayanlar gider. Hepsi sıradan bir &quot;bulunamadı&quot; yanıtı döner.</p>
           <dl>{TUZAKLAR.map(([k, a, y]) => <div key={k}><dt>{a}</dt><dd>{y.map((x) => <code key={x}>{x.replace(/\/?:yol\*/, "/").replace(":ek", "*")}</code>)}</dd></div>)}</dl></>}
-          <h2>Ne kaydediliyor?</h2><p>Zaman, olayın türü, ülke, tarayıcı bilgisi ve son bölümü silinmiş adres. Tam IP adresi, yazılan kullanıcı adı ve parola kaydedilmez. 30 günü geçen kayıtlar yeni kayıt geldikçe ya da bu ekran açıldıkça silinir.</p>
+          <h2>Ne kaydediliyor?</h2><p>Zaman, olayın türü, ülke, tarayıcı bilgisi ve son bölümü silinmiş adres. Tam IP adresi, yazılan kullanıcı adı ve parola kaydedilmez. {({ 30: "30 günü", 180: "6 ayı", 730: "2 yılı" } as Record<number, string>)[v.sakla]} geçen kayıtlar kendiliğinden silinir. Süre hizmet paketinize göredir.</p>
           <div className="ac-eylem">{v.kim.kural && <button type="button" className="ac-dugme" onClick={async () => { if (await yap({ is: "deneme" })) { setNot("Deneme kaydı gönderildi, birkaç saniye içinde listede görünür."); setTimeout(yenile, 1500); } }}>Deneme kaydı gönderin</button>}
             {!v.kim.sil ? null : silme ? <><button type="button" className="ac-dugme sil" onClick={async () => { setSilme(false); if (await yap({ is: "sil" })) setNot("Bütün kayıtlar ve uyarılar silindi."); }}>Evet, hepsini silin</button><button type="button" className="ac-dugme" onClick={() => setSilme(false)}>Vazgeçin</button></> : <button type="button" className="ac-dugme sil" onClick={() => setSilme(true)}>Bütün kayıtları silin</button>}</div>
           <p role="status">{not_}</p></div>}
@@ -66,12 +66,12 @@ export default function Siem() {
 }
 
 function Cubuk({ veri, gun, an }: { veri: number[]; gun: number; an: number }) {
-  const tepe = Math.max(1, ...veri), [s, setS] = useState<number | null>(null), n = veri.length, ad = (i: number) => { const d = new Date(an - (n - 1 - i) * (gun === 1 ? 3600e3 : 86400e3)); return gun === 1 ? `${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}'e kadarki 1 saat` : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" }); };
+  const tepe = Math.max(1, ...veri), [s, setS] = useState<number | null>(null), n = veri.length, ad = (i: number) => { const d = new Date(an - (n - 1 - i) * ((gun * 86400e3) / n)); return gun === 1 ? `${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}'e kadarki 1 saat` : `${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}${gun > 31 ? " tarihine kadarki dönem" : ""}`; };
   const g = s !== null && s < n ? s : null, toplam = veri.reduce((a, b) => a + b, 0);
   return (
-    <section className="ac-grafik si-grafik"><header><h2>{gun === 1 ? "Saatlere göre kayıt" : "Günlere göre kayıt"}</h2><p aria-live="polite">{g === null ? <>Toplam <b>{sayi(toplam)} kayıt</b></> : <>{ad(g)}: <b>{sayi(veri[g])} kayıt</b></>}</p></header>
+    <section className="ac-grafik si-grafik"><header><h2>{gun === 1 ? "Saatlere göre kayıt" : gun < 31 ? "Günlere göre kayıt" : "Zamana göre kayıt"}</h2><p aria-live="polite">{g === null ? <>Toplam <b>{sayi(toplam)} kayıt</b></> : <>{ad(g)}: <b>{sayi(veri[g])} kayıt</b></>}</p></header>
       <div className="ac-cubuk" onPointerLeave={() => setS(null)}>{veri.map((v, i) => <button key={i} type="button" data-tepe={i === g || undefined} aria-label={`${ad(i)}: ${sayi(v)} kayıt`} onPointerEnter={() => setS(i)} onFocus={() => setS(i)} onBlur={() => setS(null)} onClick={() => setS(i)}><i style={{ height: v ? `${Math.max(2, (v / tepe) * 100)}%` : 0 }} /></button>)}</div>
-      <div className="ac-eksen" aria-hidden="true"><span>{gun === 1 ? "24 saat önce" : `${gun} gün önce`}</span><span>Şimdi</span></div></section>
+      <div className="ac-eksen" aria-hidden="true"><span>{gun === 1 ? "24 saat önce" : gun < 31 ? `${gun} gün önce` : gun === 180 ? "6 ay önce" : "2 yıl önce"}</span><span>Şimdi</span></div></section>
   );
 }
 

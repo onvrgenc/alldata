@@ -149,9 +149,9 @@ const TUR = { musteri: "Müşteri", bayi: "Bayi" };
 const KURUCU: Record<string, Is> = {
   "kurum-oku": async (k) => {
     const sql = await sistem();
-    const l = await sql`select u.id, u.ad, u.tur, u.durum, u.olustu, (select count(*)::int from kullanici where kurum = u.id) kisi, exists (select 1 from kullanici where kurum = u.id and durum <> 'Davetli') girdi from kurum u where u.id <> ${PLATFORM} order by u.ad`;
+    const l = await sql`select u.id, u.ad, u.tur, u.durum, u.olustu, u.sakla_gun sakla, u.silinecek, (select count(*)::int from kullanici where kurum = u.id) kisi, exists (select 1 from kullanici where kurum = u.id and durum <> 'Davetli') girdi from kurum u where u.id <> ${PLATFORM} order by u.ad`;
     const d = await sql`select d.id, d.kurum, d.neden, d.saat, d.durum, d.olustu, d.biter from destek d where d.isteyen_id = ${k.id} and (d.durum = 'Bekliyor' or d.biter > now()) order by d.id desc`;
-    return { kurumlar: l.map((r) => ({ ...r, olustu: ms(r.olustu), destek: d.filter((x) => x.kurum === r.id).map((x) => ({ id: Number(x.id), neden: x.neden, saat: x.saat, durum: x.durum, biter: ms(x.biter) }))[0] ?? null })) };
+    return { kurumlar: l.map((r) => ({ ...r, olustu: ms(r.olustu), silinecek: ms(r.silinecek), destek: d.filter((x) => x.kurum === r.id).map((x) => ({ id: Number(x.id), neden: x.neden, saat: x.saat, durum: x.durum, biter: ms(x.biter) }))[0] ?? null })) };
   },
   "kurum-ekle": async (k, g, h) => {
     const ad = metin(g, "kurum", 2, 120, "Kurum adı"), kisiAd = metin(g, "ad", 2, 80, "Yönetici adı"), giris = eposta(g), tur = g.tur === "bayi" ? "bayi" : "musteri", id = `k_${randomBytes(9).toString("base64url")}`, sql = await sistem();
@@ -163,6 +163,15 @@ const KURUCU: Record<string, Is> = {
     return { baglanti: await davetAc(kid as number) };
   },
   "kurum-durum": async (k, g, h) => { const sql = await sistem(), d = g.aski === true ? "Askıda" : "Etkin", [r] = await sql`update kurum set durum = ${d} where id = ${String(g.kurum)} and id <> ${PLATFORM} returning ad`; if (!r) throw new Sorun("Kurum bulunamadı.", 404); oturumlariTazele(); await denetle(k, h, g.aski === true ? "Kurum askıya alındı" : "Kurum yeniden açıldı", r.ad); },
+  "kurum-sakla": async (k, g, h) => { if (![30, 180, 730].includes(g.gun as number)) throw new Sorun("Geçersiz süre"); const sql = await sistem(), [r] = await sql`update kurum set sakla_gun = ${g.gun as number} where id = ${String(g.kurum)} returning ad`; if (!r) throw new Sorun("Kurum bulunamadı.", 404); await denetle(k, h, `Saklama süresi ${g.gun} gün yapıldı`, r.ad); },
+  /* Ayrılan kurum 30 gün daha girip verisini indirebilir, sonra gece bakımı her şeyini siler. Bu sürede geri alınabilir. */
+  "kurum-ayril": async (k, g, h) => {
+    const ayril = g.geri !== true, sql = await sistem(), id = String(g.kurum);
+    const [r] = ayril ? await sql`update kurum set silinecek = now() + interval '30 days' where id = ${id} and id <> ${PLATFORM} and silinecek is null returning id, ad` : await sql`update kurum set silinecek = null where id = ${id} and silinecek is not null returning id, ad`;
+    if (!r) throw new Sorun("Kurum bulunamadı ya da bu işlem daha önce yapıldı.", 404);
+    oturumlariTazele(); const ad = ayril ? "Kurum ayrılma süreci başladı, 30 gün" : "Kurum ayrılma süreci durduruldu";
+    await denetle(k, h, ad, r.ad); await sql`insert into denetim (kurum, kisi, islem) values (${r.id}, 'AllData', ${ad})`;
+  },
   /* Yöneticisi hiç girmemiş kurum için ilk daveti yeniler. */
   "kurum-baglanti": async (k, g, h) => { const sql = await sistem(), l = await sql`select id, giris, durum from kullanici where kurum = ${String(g.kurum)} and kurum <> ${PLATFORM} order by id`; if (!l.length || l.some((x) => x.durum !== "Davetli")) throw new Sorun("Kurumun yöneticisi hesabını açmış. Yeni bağlantıyı kurum kendisi oluşturur."); await denetle(k, h, "Kurum daveti yenilendi", l[0].giris); return { baglanti: await davetAc(Number(l[0].id)) }; },
   "destek-iste": async (k, g, h) => {
