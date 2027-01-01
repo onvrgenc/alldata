@@ -96,6 +96,9 @@ fun AnaEkran(jeton: String, ornek: Gorunum?, sekme: Int, sec: (Int) -> Unit, kas
     }
     fun yap(f: () -> Unit) { kapsam.launch { try { withContext(Dispatchers.IO) { f() }; oku() } catch (e: OturumBitti) { cik() } catch (e: Exception) { hata = e.message ?: "İşlem tamamlanamadı." } } }
     LaunchedEffect(gun) { oku() }
+    val baglam = LocalContext.current
+    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) { if (ornek == null && Build.VERSION.SDK_INT >= 33 && kasa.bildirim && !kasa.izinSoruldu && !Bildirim.izinli(baglam)) { kasa.izinSoruldu = true; izinIste.launch(Manifest.permission.POST_NOTIFICATIONS) } }
 
     Scaffold(
         containerColor = Color.White,

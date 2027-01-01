@@ -25,6 +25,7 @@ Durum: tasarım aşaması. `/panel` örnek veriyle çalışan bir tanıtım ekra
 - `app/stil.css`: bütün stiller, renkler en üstte tanımlı
 
 - `lib/siem`: AD SIEM. `tur.ts` kayıt biçimi ve tuzak adresleri, `kural.ts` ilişki kuralları, `adres.ts` adres maskeleme, `depo.ts` veritabanı. Postgres bağlantısı `DATABASE_URL` ortam değişkeninden okunur, yoksa kayıt tutulmaz. Tam IP, kullanıcı adı ve parola kaydedilmez.
+- `android`: AD Center Android uygulaması (Kotlin, Compose). `main` dalına gönderilince GitHub Actions derler, emülatörde açıp ekran görüntüsü alır ve Releases bölümüne APK koyar. `ANDROID_IMZA` gizli değeri tanımlıysa kalıcı imza kullanılır. Sunucu tarafı `app/api/mobil`, jeton `lib/mobil.ts`.
 
 ## Kurallar
 

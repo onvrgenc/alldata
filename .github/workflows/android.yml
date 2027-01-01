@@ -13,16 +13,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
+      - name: Sunucu yanıtı
+        run: |
+          K=$(curl -s -m 20 -o /tmp/y.txt -w '%{http_code}' -A "ADCenter-Android/deneme" https://alldata.com.tr/api/mobil/yokla || true)
+          echo "::notice::Jetonsuz yoklama: $K $(head -c 120 /tmp/y.txt | tr '\n' ' ')"
       - name: Derle
         working-directory: android
-        env: { SURUM_NO: "${{ github.run_number }}" }
+        env: { SURUM_NO: "${{ github.run_number }}", ANDROID_IMZA: "${{ secrets.ANDROID_IMZA }}" }
         run: |
           set -o pipefail
+          if [ -n "$ANDROID_IMZA" ]; then
+            pip install -q cryptography==46.0.3
+            export IMZA_DOSYASI="$RUNNER_TEMP/imza.p12" IMZA_PAROLASI="$(openssl rand -hex 24)"
+            python3 imza.py
+            echo "::notice::Kalıcı imza kullanıldı."
+          else echo "::notice::ANDROID_IMZA tanımlı değil, deneme imzası kullanıldı."; fi
           gradle --no-daemon :app:assembleDebug :app:assembleRelease 2>&1 | tee /tmp/derleme.txt || {
             grep -E "^e: |error:|ERROR|What went wrong|Could not|> " /tmp/derleme.txt | head -12 | while IFS= read -r s; do echo "::error::$s"; done
             exit 1

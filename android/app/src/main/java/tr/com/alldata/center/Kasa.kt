@@ -48,6 +48,10 @@ class Kasa(c: Context) {
         get() = p.getBoolean("kilit", false)
         set(v) { p.edit().putBoolean("kilit", v).apply() }
 
+    var izinSoruldu: Boolean
+        get() = p.getBoolean("izinSoruldu", false)
+        set(v) { p.edit().putBoolean("izinSoruldu", v).apply() }
+
     fun cik() { p.edit().clear().apply() }
 
     private companion object { const val AD = "oturum"; const val BICIM = "AES/GCM/NoPadding" }
